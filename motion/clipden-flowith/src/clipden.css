@@ -1,0 +1,141 @@
+:root {
+  color-scheme: dark;
+  font-family: "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC", sans-serif;
+  color: #f3f7f7;
+  background: #041017;
+  font-synthesis: none;
+  --cyan: #b0f5fa;
+  --ink: #bcd2da;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+#stage {
+  position: absolute; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: top left; isolation: isolate; background: #041017;
+}
+#plate, .shot, #black { position: absolute; inset: 0; width: 100%; height: 100%; }
+#plate { object-fit: cover; }
+.shot { display: none; }
+.shot.active { display: block; }
+.shot::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.archive::before {
+  background: linear-gradient(90deg, rgba(2, 9, 14, .85), rgba(4, 13, 20, .66) 25%, rgba(4, 13, 20, .06) 51%, transparent 64%);
+}
+.scan::before {
+  background: linear-gradient(270deg, #061117ba, #06111755 35%, transparent 59%);
+}
+.search::before {
+  background: linear-gradient(90deg, #061117ed, #061117aa 43%, #06111742 66%, transparent);
+}
+.edit::before {
+  background: linear-gradient(140deg, #061117ed, #06111737 65%, #07121ae0);
+}
+.brand::before {
+  background: linear-gradient(90deg, #030a0ff0, #0510168a 43%, transparent 66%);
+}
+.copy { position: absolute; left: 126px; top: 314px; }
+.archive .copy { top: 312px; }
+.scan .copy { left: 1120px; top: 234px; }
+.search .copy { top: 331px; }
+.edit .copy { top: 145px; }
+.brand .copy { top: 245px; }
+.wordmark {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 54px;
+  font-family: "Segoe UI", sans-serif; font-size: 29px; font-weight: 600;
+}
+.wordmark img, .window header img { width: 42px; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-size: 109px; line-height: 1.17; font-weight: 700; letter-spacing: .005em; }
+h1 span, h2 span { display: block; }
+.search h2 { font-size: 95px; }
+.scan h2, .edit h2 { font-size: 103px; }
+p { margin-top: 35px; color: var(--ink); font-size: 36px; line-height: 1.4; }
+.logo { width: 110px; margin-left: -12px; }
+.brand h2 {
+  font-family: "Segoe UI", sans-serif; font-size: 176px; letter-spacing: -.065em;
+  font-weight: 650; line-height: 1.02; margin-top: 6px;
+}
+.brand p { margin-top: 27px; }
+.site { margin-top: 57px; font: 500 29px "Segoe UI", sans-serif; color: var(--cyan); }
+.site span { margin-left: 9px; color: #91bbc8; }
+.metadata { margin-top: 41px; }
+.tags { display: flex; gap: 12px; }
+.tags span {
+  color: var(--cyan); background: #193640bd; border: 1px solid #88ecf15c;
+  font-size: 25px; line-height: 1; padding: 13px 18px; border-radius: 9px;
+}
+.summary { margin-top: 23px; color: #d5e6e9; font-size: 26px; }
+.window {
+  position: absolute; border-radius: 27px; overflow: hidden;
+  border: 1px solid #8aa8b58f;
+  background: linear-gradient(155deg, #172a35f7, #0d181ff7 50%, #0c151def);
+  box-shadow: inset 0 1px 1px #c9f5ff38, 0 30px 70px #0009;
+}
+.window header {
+  height: 84px; display: flex; align-items: center; gap: 13px;
+  padding: 0 30px; border-bottom: 1px solid #9bbecd30;
+  font-weight: 600; font-size: 26px; color: #ecf9fb;
+}
+.window header span { margin-left: auto; color: #a9c4cc; font-weight: 400; }
+.library { left: 868px; top: 183px; width: 897px; height: 712px; }
+.field {
+  margin: 27px 33px 0; height: 64px; display: flex; gap: 14px; align-items: center;
+  border: 1px solid #9df3ff96; border-radius: 12px; padding: 0 20px;
+  background: #071216; color: #f2f7f6; font-size: 29px;
+}
+.field i {
+  width: 18px; height: 18px; margin-right: 5px; border: 2px solid #b1d7e3;
+  border-radius: 50%; position: relative;
+}
+.field i::after {
+  content: ""; position: absolute; left: 13px; top: 12px; width: 9px; height: 2px;
+  transform: rotate(47deg); background: #b1d7e3;
+}
+#caret { width: 2px; height: 31px; margin-left: -9px; background: var(--cyan); }
+.matches { position: absolute; left: 34px; top: 204px; width: 560px; }
+.result { position: relative; height: 334px; border: 1px solid #c7edff8a; border-radius: 15px; overflow: hidden; }
+.result img, .unfiltered img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.result small {
+  position: absolute; bottom: 11px; right: 13px; padding: 5px 9px; border-radius: 4px;
+  font: 19px Consolas, monospace; background: #071216d9;
+}
+.file { font-size: 25px; margin: 15px 0 14px; }
+.matches .tags span { font-size: 19px; padding: 9px 12px; }
+.unfiltered { position: absolute; width: 236px; right: 33px; top: 204px; }
+.unfiltered img { border-radius: 13px; height: 123px; margin-bottom: 14px; }
+.timeline { left: 125px; top: 620px; width: 1664px; height: 335px; }
+.timeline header { font-size: 23px; height: 64px; }
+.ticks {
+  display: grid; grid-template-columns: repeat(5, 1fr); margin-left: 95px;
+  height: 55px; padding-top: 12px; color: #a9c4cc; font: 17px Consolas, monospace;
+  background: repeating-linear-gradient(90deg, #9bbecd42 0 1px, transparent 1px 42px) bottom / auto 12px no-repeat;
+}
+.track {
+  position: relative; border-top: 1px solid #9bbecd31; height: 74px;
+  padding-left: 32px; display: flex; align-items: center; font: 20px Consolas, monospace; color: #a3bdc9;
+}
+.audio-track { height: 69px; }
+.audio-track::after { content: ""; width: 760px; height: 29px; margin-left: 37px; border-radius: 5px; background: #325250; }
+.clip {
+  display: flex; align-items: center; gap: 13px; border: 1px solid #86e0e99b; border-radius: 8px;
+  background: #214853; color: #f1f9fa; overflow: hidden; white-space: nowrap;
+  font: 21px "Microsoft YaHei", sans-serif;
+}
+.clip img { height: 100%; width: 109px; object-fit: cover; flex-shrink: 0; }
+.previous { position: absolute; left: 95px; top: 7px; width: 480px; height: 60px; background: #223942; border-color: #90b4c460; }
+.drawer { left: 1193px; top: 174px; width: 556px; height: 362px; }
+.drawer header { height: 76px; }
+.drawer .field { font-size: 23px; margin: 19px 28px 0; height: 53px; }
+.draggable { position: absolute; transform-origin: top left; box-shadow: 0 12px 25px #0006; }
+.playhead {
+  position: absolute; top: 83px; bottom: 14px; left: 577px; width: 2px; background: #8af5fb;
+}
+.playhead::before {
+  content: ""; position: absolute; left: -6px; width: 14px; height: 15px; background: #8af5fb;
+  clip-path: polygon(0 0, 100% 0, 100% 54%, 50% 100%, 0 54%);
+}
+.cursor {
+  position: absolute; width: 27px; height: 37px; background: #fff;
+  clip-path: polygon(0 0, 100% 62%, 62% 66%, 76% 96%, 58% 100%, 42% 72%, 12% 97%);
+}
+#black { background: #050d12; pointer-events: none; opacity: 0; }

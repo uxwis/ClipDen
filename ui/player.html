@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src tagger:">
+  <title data-i18n-text="playerTitle">ClipDen · 视频预览</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <main class="player-surface" aria-label="视频预览" data-i18n-aria-label="playerAria">
+    <video id="player" controls playsinline tabindex="0"></video>
+    <button id="close-player" type="button" aria-label="关闭播放器" data-i18n-aria-label="closePlayer" title="关闭播放器" data-i18n-title="closePlayer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <div id="player-error" class="player-error" hidden>
+      <p id="error-message" role="status" data-i18n-text="playbackFailed">无法在 ClipDen 中读取这个视频，请检查原文件。</p>
+      <button id="external-player" type="button" data-i18n-text="externalPlayer">用系统播放器打开</button>
+    </div>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="media.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

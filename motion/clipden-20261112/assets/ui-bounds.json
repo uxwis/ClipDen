@@ -1,0 +1,30 @@
+{
+  "search": {
+    "x": 430,
+    "y": 17.5,
+    "width": 420,
+    "height": 33
+  },
+  "photo": {
+    "x": 26,
+    "y": 146.0,
+    "width": 291.75,
+    "height": 169
+  },
+  "card": {
+    "x": 25,
+    "y": 145.0,
+    "width": 293.75,
+    "height": 244.1875
+  },
+  "tabs": {
+    "x": 66,
+    "y": 1.0,
+    "width": 72,
+    "height": 66
+  },
+  "screen_size": {
+    "width": 1280,
+    "height": 660
+  }
+}

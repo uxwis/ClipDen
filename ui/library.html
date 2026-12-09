@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' tagger:; media-src tagger:">
+  <title>ClipDen</title>
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+  <!-- Lucide v1.71.0 · ISC / MIT · see licenses/lucide.txt -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-box" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><path d="M14 17H5" /> <path d="M19 7h-9" /> <circle cx="17" cy="17" r="3" /> <circle cx="7" cy="7" r="3" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-switch" viewBox="0 0 12 12"><path d="M3.5 1.5 1.5 3.5l2 2M1.5 3.5h9M8.5 6.5l2 2-2 2M10.5 8.5h-9" vector-effect="non-scaling-stroke"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 13h4" /> <path d="M12 18h6a2 2 0 012 2v1" /> <path d="M12 8h8" /> <path d="M12 9a4.17 4.17 0 01-3 4" /> <path d="M16 8V5a2 2 0 012-2" /> <path d="M6 18a4 4 0 01-2-7.465" /> <path d="M6.004 5.125a4 4 0 00-2.526 5.77" /> <path d="M6.294 6.294A3 3 0 1112 5v13a4 4 0 11-7.967-.518" /> <circle cx="16" cy="13" r="0.5" fill="currentColor" /> <circle cx="18" cy="3" r="0.5" fill="currentColor" /> <circle cx="20" cy="21" r="0.5" fill="currentColor" /> <circle cx="20" cy="8" r="0.5" fill="currentColor" /></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-capture" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" /></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /> <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+  </svg>
+  <header class="workspace-bar">
+    <div class="workspace-controls">
+      <button id="app-menu-trigger" class="icon-button" type="button" popovertarget="app-menu" aria-label="ClipDen 菜单" data-i18n-aria-label="appMenu" title="ClipDen 菜单" data-i18n-title="appMenu">
+        <img src="icon.svg" width="21" height="21" alt="">
+        <span class="import-logo-orbit" aria-hidden="true"></span>
+      </button>
+      <button id="view-switch" type="button" aria-controls="video-content tag-content" aria-label="视频，切换到标签" title="切换到标签" data-i18n-title="switchTags">
+        <span id="view-label" data-i18n-text="videos">视频</span>
+        <svg aria-hidden="true"><use href="#i-switch"/></svg>
+      </button>
+    </div>
+    <label class="search">
+      <svg><use href="#i-search"/></svg>
+      <input id="search" type="search" placeholder="搜索视频" data-i18n-placeholder="searchVideos" aria-label="搜索视频或标签" data-i18n-aria-label="searchVideosOrTags" spellcheck="false">
+    </label>
+  </header>
+  <div id="app-menu" class="app-menu" popover>
+    <button id="import-trigger" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-folder"/></svg><span id="import-menu-label" data-i18n-text="importFolder">导入文件夹</span></button>
+    <button id="settings-trigger" type="button"><svg aria-hidden="true"><use href="#i-cog"/></svg><span data-i18n-text="settings">设置</span></button>
+  </div>
+  <div class="layout">
+    <main id="workspace" class="workspace">
+      <section id="model-notice" class="model-notice" aria-label="视觉模型状态" data-i18n-aria-label="visionStatus" hidden>
+        <img class="model-notice-friend" src="icon.svg" width="32" height="32" alt="">
+        <div class="model-notice-copy"><strong id="model-notice-title">小帮手还在等你</strong><p id="model-notice-message" role="status"></p></div>
+        <button id="model-settings-trigger" class="secondary" type="button"><svg aria-hidden="true"><use href="#i-brain"/></svg><span data-i18n-text="setUpVision">设置视觉模型</span></button>
+      </section>
+      <section id="video-content" class="workspace-content" aria-label="视频" data-i18n-aria-label="videos">
+        <button id="back-to-tags" class="secondary" type="button" hidden><svg><use href="#i-chevron-right"/></svg><span data-i18n-text="backToTags">返回标签</span></button>
+        <section id="pending-tasks" class="pending-tasks" aria-labelledby="pending-title" hidden>
+          <header class="pending-heading">
+            <h2 id="pending-title" data-i18n-text="pendingTitle">待打标</h2>
+            <span id="pending-count"></span>
+            <div id="pending-pagination" class="pending-pagination" hidden>
+              <button id="pending-previous" class="icon-button" type="button" aria-label="上一批待打标视频" data-i18n-aria-label="pendingPrevious" title="上一批" data-i18n-title="previousBatch"><svg><use href="#i-chevron-right"/></svg></button>
+              <span id="pending-page"></span>
+              <button id="pending-next" class="icon-button" type="button" aria-label="下一批待打标视频" data-i18n-aria-label="pendingNext" title="下一批" data-i18n-title="nextBatch"><svg><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </header>
+          <div id="pending-list" class="pending-list"></div>
+        </section>
+        <p id="notice-message" class="notice" hidden></p>
+        <div class="workspace-heading"><h1 id="page-title" tabindex="-1" hidden></h1><span id="results-count"></span><button id="clear-tag" type="button" class="tag" hidden><span data-i18n-text="clearTag">清除标签</span><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <section id="empty" class="empty" aria-labelledby="empty-title" hidden>
+          <div id="empty-art" class="empty-art" aria-hidden="true"></div>
+          <h2 id="empty-title"></h2>
+          <p id="empty-message" class="empty-message" role="status"></p>
+          <div id="empty-actions" class="empty-actions"></div>
+        </section>
+        <section id="grid" class="grid" aria-label="视频列表" data-i18n-aria-label="videoList"></section>
+      </section>
+      <section id="tag-content" class="workspace-content" aria-label="标签" data-i18n-aria-label="tags" hidden>
+        <p id="tag-match-count" class="muted" role="status" hidden></p>
+        <div id="tag-overview" class="tag-overview">
+          <svg class="tag-contours" aria-hidden="true"><path id="tag-contour-lines"/></svg>
+          <dl id="tag-stats" class="tag-stats" hidden>
+            <div><dt data-i18n-text="tagCount">标签总数</dt><dd id="tag-count"></dd></div>
+            <div><dt data-i18n-text="tagCoverage">已有标签的视频 / 全库视频</dt><dd id="tag-coverage"></dd></div>
+          </dl>
+          <div id="tag-mosaic" class="tag-mosaic" hidden></div>
+        </div>
+        <section id="tag-empty" class="empty" aria-labelledby="tag-empty-title" hidden>
+          <div id="tag-empty-art" class="empty-art" aria-hidden="true"></div>
+          <h2 id="tag-empty-title"></h2>
+          <p id="tag-empty-message" class="empty-message" role="status"></p>
+          <div id="tag-empty-actions" class="empty-actions"></div>
+        </section>
+      </section>
+      <div class="drag-veil" aria-hidden="true"><svg><use href="#i-box"/></svg><strong data-i18n-text="dropVideos">松手投递视频</strong></div>
+    </main>
+    <aside id="details" class="details" aria-label="视频属性" data-i18n-aria-label="videoDetails" hidden>
+      <div class="details-heading">
+        <button id="close-details" type="button" class="icon-button" aria-label="关闭属性栏" data-i18n-aria-label="closeDetails" title="关闭属性栏" data-i18n-title="closeDetails"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8m0-8-8 8" vector-effect="non-scaling-stroke"/></svg></button>
+      </div>
+      <div id="detail-content" class="details-body"></div>
+    </aside>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="folder-import-dialog" aria-labelledby="folder-import-title">
+    <header class="dialog-heading">
+      <h2 id="folder-import-title" data-i18n-text="importFolder">导入文件夹</h2>
+      <button id="close-folder-import" class="icon-button" type="button" data-i18n-aria-label="closeImport" aria-label="关闭导入窗口"><svg><use href="#i-close"/></svg></button>
+    </header>
+    <section id="folder-import-progress" class="import-progress" hidden>
+      <div id="folder-import-art" aria-hidden="true"></div>
+      <p id="folder-import-message" class="import-status" role="status"></p>
+      <p id="folder-import-path" class="import-path"></p>
+      <progress id="folder-import-meter" aria-labelledby="folder-import-message"></progress>
+    </section>
+    <section id="folder-import-review" class="import-review" hidden>
+      <p id="folder-import-root" class="import-path"></p>
+      <div id="folder-import-counts" class="import-counts" aria-live="polite"></div>
+      <label class="import-include"><input id="folder-import-subfolders" type="checkbox" checked><span data-i18n-text="includeSubfolders">包含子文件夹</span></label>
+      <div id="folder-import-groups" class="import-groups" role="group" data-i18n-aria-label="importFolderSelection" aria-label="导入范围"></div>
+      <details id="folder-import-issues" hidden><summary data-i18n-text="importIssues">无法读取的位置</summary><ul></ul></details>
+      <p id="folder-import-cloud" class="import-cloud" data-i18n-text="folderImportCloud" hidden></p>
+    </section>
+    <footer class="dialog-actions">
+      <button id="dismiss-folder-import" class="secondary" type="button"></button>
+      <button id="background-folder-import" class="secondary" type="button" data-i18n-text="scanInBackground">转到后台</button>
+      <button id="confirm-folder-import" class="primary" type="button"></button>
+    </footer>
+  </dialog>
+  <dialog id="relink-dialog" aria-labelledby="relink-title" aria-describedby="relink-original">
+    <header class="dialog-heading">
+      <h2 id="relink-title" data-i18n-text="relinkTitle">查找原视频</h2>
+      <button type="button" id="relink-close" class="icon-button" aria-label="关闭搜索" data-i18n-aria-label="relinkClose"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <p id="relink-original"></p>
+    <label for="relink-query" data-i18n-text="relinkQuery">按文件名搜索</label>
+    <input id="relink-query" type="search" autocomplete="off" maxlength="255" aria-controls="relink-results" autofocus>
+    <p id="relink-status" role="status"></p>
+    <div id="relink-results" role="listbox" tabindex="0" aria-label="匹配的视频" data-i18n-aria-label="relinkMatches"></div>
+    <p id="relink-error" role="alert"></p>
+    <footer class="dialog-actions">
+      <button id="relink-browse" class="secondary" type="button" data-i18n-text="relinkBrowse">手动选择文件…</button>
+      <button id="relink-confirm" class="primary" type="button" data-i18n-text="relink" disabled>重新关联</button>
+    </footer>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <header class="dialog-heading">
+      <h2 id="settings-title" data-i18n-text="settings">设置</h2>
+      <button type="button" id="close-settings" class="icon-button" aria-label="关闭设置" data-i18n-aria-label="closeSettings"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="settings-body">
+      <section class="settings-section" aria-labelledby="model-title">
+        <form id="settings-form">
+          <label class="settings-field model-source-field"><span id="model-title" class="settings-field-heading"><svg aria-hidden="true"><use href="#i-brain"/></svg><span data-i18n-text="visionModel">视觉模型</span></span>
+            <span class="select-control">
+              <select id="model-source">
+                <option value="local" data-i18n-text="localModel">本地开源模型</option>
+                <option value="cloud" data-i18n-text="cloudApi">云端 API</option>
+              </select>
+              <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </span>
+          </label>
+          <p id="model-setup-hint" class="model-setup-hint" hidden data-i18n-text="modelSetupHint">给小帮手一点看懂画面的能力。启用本地模型后可离线整理，也可以连接云端 API。已导入的视频会在模型就绪后自动打标。</p>
+          <div id="cloud-model-settings">
+            <label class="settings-field"><span data-i18n-text="provider">供应商</span><span class="select-control"><select id="cloud-provider"></select><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <p id="cloud-model-hint" class="muted"></p>
+            <div class="settings-field"><span class="api-key-heading"><label id="model-key-title" for="model-key">API Key</label><button id="get-api-key" class="text-button" type="button" aria-label="获取 API Key" data-i18n-aria-label="getApiKey" hidden data-i18n-text="getKey">获取</button></span><input type="password" id="model-key" placeholder="服务无需密钥时可留空" data-i18n-placeholder="optionalKey" autocomplete="off"></div>
+            <label id="model-address-field" class="settings-field"><span>API Base</span><input type="url" id="model-address" placeholder="https://服务地址/v1" data-i18n-placeholder="modelAddress" autocomplete="off" required></label>
+          </div>
+          <div id="local-model-settings" hidden>
+            <label class="settings-field"><span data-i18n-text="selectModel">选择模型</span><span class="select-control"><select id="local-model-select"></select><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <div id="local-download-progress" class="local-download-progress" hidden>
+              <div class="local-model-heading">
+                <strong id="local-download-model"></strong>
+                <button id="cancel-local-model" class="secondary" type="button" data-i18n-text="cancel">取消</button>
+              </div>
+              <p id="local-download-status" role="status"></p>
+              <progress id="local-download-bar" aria-label="本地模型准备进度" data-i18n-aria-label="prepareProgress"></progress>
+              <p id="local-download-detail" class="muted" hidden></p>
+            </div>
+          </div>
+          <p id="settings-message" role="status"></p>
+          <footer class="dialog-actions">
+            <div id="cloud-key-actions" class="key-actions">
+              <button id="clear-key" class="text-button" type="button" hidden data-i18n-text="clearKey">清除已保存的密钥</button>
+            </div>
+            <button id="test-model" class="secondary" type="button"><svg aria-hidden="true"><use href="#i-network"/></svg><span data-i18n-text="testConnection">检测连通</span></button>
+            <button id="save-settings" class="primary" type="submit"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n-text="saveModel">保存模型</span></button>
+            <button id="use-local-model" class="primary" type="button" hidden><svg aria-hidden="true"><use href="#i-download"/></svg><span data-i18n-text="downloadAndEnable">下载并启用</span></button>
+          </footer>
+        </form>
+      </section>
+      <section class="settings-section" aria-labelledby="language-title">
+        <label class="settings-field">
+          <span id="language-title" class="settings-field-heading"><svg aria-hidden="true"><use href="#i-globe"/></svg><span data-i18n-text="language">语言</span></span>
+          <span class="select-control">
+            <select id="app-language">
+              <option value="zh-CN" lang="zh-CN">简体中文</option>
+              <option value="en-US" lang="en-US">English</option>
+            </select>
+            <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </span>
+        </label>
+        <div class="settings-field">
+          <label for="tag-detail" data-i18n-text="tagDetail">标签详细度</label>
+          <input id="tag-detail" type="range" min="1" max="3" step="1" value="2">
+        </div>
+        <p id="tagging-message" class="settings-status" role="status"></p>
+      </section>
+      <section class="settings-section asset-actions" aria-labelledby="drawer-title capture-title">
+        <div>
+          <div class="settings-row">
+            <div class="settings-section-heading">
+              <svg aria-hidden="true"><use href="#i-film"/></svg>
+              <div>
+                <h3 id="drawer-title" data-i18n-text="assetDrawer">素材抽屉</h3>
+                <p id="drawer-shortcut-hint"><span data-i18n-text="shortcutLabel">快捷键</span> <kbd id="drawer-shortcut"></kbd></p>
+                <p id="drawer-shortcut-unavailable" data-i18n-text="drawerShortcutUnavailable" hidden>快捷键不可用</p>
+              </div>
+            </div>
+            <input id="drawer-toggle" class="toggle" type="checkbox" role="switch" aria-labelledby="drawer-title" aria-describedby="drawer-shortcut-hint">
+          </div>
+          <p id="drawer-action-message" class="settings-status" role="status" hidden></p>
+        </div>
+        <div>
+          <div class="settings-row">
+            <div class="settings-section-heading">
+              <svg aria-hidden="true"><use href="#i-capture"/></svg>
+              <div><h3 id="capture-title" data-i18n-text="shiftDrop">快捷收纳</h3><p id="capture-description"><span data-i18n-text="shiftBefore">在资源管理器或桌面按住</span> <kbd>Shift</kbd> <span data-i18n-text="shiftAfter">拖动视频，松手收纳。</span></p></div>
+            </div>
+            <input id="gesture-toggle" class="toggle" type="checkbox" role="switch" aria-labelledby="capture-title" aria-describedby="capture-description">
+          </div>
+          <p id="gesture-message" class="settings-status" role="status" hidden></p>
+        </div>
+      </section>
+    </div>
+    <footer class="settings-footer">
+      <button id="user-feedback" class="feedback-link" type="button"><span data-i18n-text="feedback">意见反馈</span><svg aria-hidden="true"><use href="#i-external"/></svg></button>
+      <span id="settings-version" class="settings-version"></span>
+    </footer>
+  </dialog>
+  <script src="i18n.js"></script>
+  <script src="tagging-preferences.js"></script>
+  <script src="drop-target.js"></script>
+  <script src="tag-mosaic.js"></script>
+  <script src="media.js"></script>
+  <script src="empty-states.js"></script>
+  <script src="relink.js"></script>
+  <script src="folder-import.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

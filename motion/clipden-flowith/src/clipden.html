@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>ClipDen · 找回那段日出</title>
+  <link rel="stylesheet" href="clipden.css">
+  <script defer src="clipden.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <img id="plate" alt="" aria-hidden="true">
+    <section class="shot archive" id="archive">
+      <div class="copy">
+        <div class="wordmark"><img src="../assets/clipden.svg" alt="">ClipDen</div>
+        <h1><span>那段日出，</span><span>存在哪儿？</span></h1>
+      </div>
+    </section>
+    <section class="shot scan" id="scan">
+      <div class="copy">
+        <h2><span>把画面</span><span>变成线索。</span></h2>
+        <p>AI 自动生成中文标签和摘要</p>
+        <div class="metadata">
+          <div class="tags"><span>山川</span><span>日出</span><span>徒步</span></div>
+          <div class="summary">日出时分，徒步者走过山脊。</div>
+        </div>
+      </div>
+    </section>
+    <section class="shot search" id="search">
+      <div class="copy">
+        <h2><span>输入「日出」，</span><span>找回那段视频。</span></h2>
+        <p>搜索标签或画面摘要</p>
+      </div>
+      <div class="window library">
+        <header><img src="../assets/clipden.svg" alt="">ClipDen <span>视频库</span></header>
+        <div class="field"><i aria-hidden="true"></i><span id="query"></span><b id="caret"></b></div>
+        <div class="matches">
+          <div class="result"><img src="../assets/clip-08.jpg" alt="山脊日出"><small>00:21</small></div>
+          <div class="file">停在这里，看一会儿.mov</div>
+          <div class="tags"><span>山川</span><span>日出</span><span>徒步</span></div>
+        </div>
+        <div class="unfiltered"><img src="../assets/clip-07.jpg" alt=""><img src="../assets/clip-06.jpg" alt=""></div>
+      </div>
+    </section>
+    <section class="shot edit" id="edit">
+      <div class="copy">
+        <h2><span>找到就能用。</span></h2>
+        <p>从素材抽屉拖进剪辑时间线</p>
+      </div>
+      <div class="window timeline">
+        <header>剪辑时间线</header>
+        <div class="ticks"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div>
+        <div class="track"><span>V1</span><div class="clip previous"><img src="../assets/clip-07.jpg" alt="">穿云日光.mov</div></div>
+        <div class="track audio-track"><span>A1</span></div>
+        <div class="playhead"></div>
+      </div>
+      <div class="window drawer">
+        <header><img src="../assets/clipden.svg" alt="">素材抽屉</header>
+        <div class="field"><i></i>日出</div>
+      </div>
+      <div class="clip draggable"><img src="../assets/clip-08.jpg" alt=""><span>停在这里，看一会儿.mov</span></div>
+      <div class="cursor" aria-hidden="true"></div>
+    </section>
+    <section class="shot brand" id="brand">
+      <div class="copy">
+        <img class="logo" src="../assets/clipden.svg" alt="">
+        <h2><span>ClipDen</span></h2>
+        <p>为剪辑而做的视频素材库</p>
+        <div class="site">wiws.me <span>↗</span></div>
+      </div>
+    </section>
+    <div id="black"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "sample_rate": 48000,
+  "fps": "60",
+  "total_frames": 1200,
+  "duration_seconds": 20.0,
+  "registry": "D:\\Codex\\ai-video-tagger\\motion\\clipden-20261112\\audio\\registry.json",
+  "motion_events_sha256": "4748a3f29da30bd9ea89d535c087faf9740e7115b56f3f5c2bd0efc0b235d98f",
+  "publish_context": "online_video",
+  "music_selection": {
+    "asset_id": "bgm_clean",
+    "matched_tags": [
+      "clean-ui",
+      "rhythmic-underscore",
+      "technology"
+    ],
+    "selection_mode": "explicit"
+  },
+  "music_regions": [
+    {
+      "id": "music-00",
+      "asset_id": "bgm_clean",
+      "bus": "bgm",
+      "source_in": 73.6,
+      "source_out": 93.6,
+      "output_start": 0,
+      "gain_db": -8,
+      "fade_in": 0.12,
+      "fade_out": 0.08,
+      "section_role": "one continuous ending passage; no phrase splices"
+    }
+  ],
+  "effects": [
+    {
+      "id": "fx-collect-flight",
+      "event_id": "collect-flight",
+      "asset_id": "whoosh",
+      "bus": "sfx",
+      "source_in": 0.5,
+      "source_out": 1.32,
+      "gain_db": -17,
+      "pan": -0.15,
+      "feature": "peak",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 2.92475,
+      "feature_offset_seconds": 0.57525,
+      "target_feature_time": 3.5,
+      "visual_anchor_frame": 210
+    },
+    {
+      "id": "fx-drop-contact",
+      "event_id": "drop-contact",
+      "asset_id": "click",
+      "bus": "sfx",
+      "source_in": 0,
+      "source_out": 0.2,
+      "gain_db": -7,
+      "pan": 0,
+      "feature": "attack",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 4.2,
+      "feature_offset_seconds": 0.0,
+      "target_feature_time": 4.2,
+      "visual_anchor_frame": 252
+    },
+    {
+      "id": "fx-scan-complete",
+      "event_id": "scan-complete",
+      "asset_id": "tone",
+      "bus": "sfx",
+      "source_in": 0,
+      "source_out": 0.199478,
+      "gain_db": -4,
+      "pan": 0,
+      "feature": "attack",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 6.5,
+      "feature_offset_seconds": 0.0,
+      "target_feature_time": 6.5,
+      "visual_anchor_frame": 390
+    },
+    {
+      "id": "fx-mosaic-flight",
+      "event_id": "mosaic-flight",
+      "asset_id": "air",
+      "bus": "texture",
+      "source_in": 0.25,
+      "source_out": 1.65,
+      "gain_db": -19,
+      "pan": 0.2,
+      "feature": "peak",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "gain_envelope": [
+        {
+          "time": 8.3,
+          "db": -20.0
+        },
+        {
+          "time": 8.8,
+          "db": 0.0
+        },
+        {
+          "time": 9.3,
+          "db": -20.0
+        }
+      ],
+      "gain_envelope_basis": "same evaluated motion speed used by renderer; absolute output seconds",
+      "output_start": 8.334687500000001,
+      "feature_offset_seconds": 0.4653125,
+      "target_feature_time": 8.8,
+      "visual_anchor_frame": 528
+    },
+    {
+      "id": "fx-tag-to-search",
+      "event_id": "tag-to-search",
+      "asset_id": "whoosh",
+      "bus": "sfx",
+      "source_in": 0.5,
+      "source_out": 1.32,
+      "gain_db": -18,
+      "pan": 0.25,
+      "feature": "peak",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 9.813354166666667,
+      "feature_offset_seconds": 0.5866458333333333,
+      "target_feature_time": 10.4,
+      "visual_anchor_frame": 624
+    },
+    {
+      "id": "fx-search-contact",
+      "event_id": "search-contact",
+      "asset_id": "click",
+      "bus": "sfx",
+      "source_in": 0,
+      "source_out": 0.2,
+      "gain_db": -7,
+      "pan": 0,
+      "feature": "attack",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 11.6,
+      "feature_offset_seconds": 0.0,
+      "target_feature_time": 11.6,
+      "visual_anchor_frame": 696
+    },
+    {
+      "id": "fx-result-resolve",
+      "event_id": "result-resolve",
+      "asset_id": "tone",
+      "bus": "sfx",
+      "source_in": 0,
+      "source_out": 0.199478,
+      "gain_db": -12,
+      "pan": 0,
+      "feature": "attack",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 12.3,
+      "feature_offset_seconds": 0.0,
+      "target_feature_time": 12.3,
+      "visual_anchor_frame": 738
+    },
+    {
+      "id": "fx-result-push",
+      "event_id": "result-push",
+      "asset_id": "air",
+      "bus": "texture",
+      "source_in": 0.25,
+      "source_out": 1.65,
+      "gain_db": -17,
+      "pan": -0.1,
+      "feature": "peak",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "gain_envelope": [
+        {
+          "time": 13.6,
+          "db": -20.0
+        },
+        {
+          "time": 14.2,
+          "db": 0.0
+        },
+        {
+          "time": 14.8,
+          "db": -20.0
+        }
+      ],
+      "gain_envelope_basis": "same evaluated motion speed used by renderer; absolute output seconds",
+      "output_start": 13.7346875,
+      "feature_offset_seconds": 0.4653125,
+      "target_feature_time": 14.2,
+      "visual_anchor_frame": 852
+    },
+    {
+      "id": "fx-brand-resolve",
+      "event_id": "brand-resolve",
+      "asset_id": "tone",
+      "bus": "sfx",
+      "source_in": 0,
+      "source_out": 0.199478,
+      "gain_db": -5,
+      "pan": 0,
+      "feature": "attack",
+      "intent_offset_seconds": 0,
+      "fade_in": 0.002,
+      "fade_out": 0.025,
+      "allow_tail_trim": false,
+      "output_start": 17.6,
+      "feature_offset_seconds": 0.0,
+      "target_feature_time": 17.6,
+      "visual_anchor_frame": 1056
+    }
+  ],
+  "retiming_proposals_applied_to_motion_file": [],
+  "mix": {
+    "target_i": -16,
+    "target_tp": -1.5,
+    "duck_music_db": 2.0
+  },
+  "warnings": [
+    "No reviewed music anchors: automatic motion retiming disabled; transient candidates are not downbeats."
+  ],
+  "listening_review": "not_performed",
+  "diagnostic": false
+}

@@ -1,0 +1,48 @@
+{
+  "fps": 60,
+  "total_frames": 1485,
+  "shots": [
+    {
+      "id": "intro",
+      "start": 0,
+      "end": 2.6333333333333333
+    },
+    {
+      "id": "collect",
+      "start": 2.6333333333333333,
+      "end": 6.316666666666666
+    },
+    {
+      "id": "ai",
+      "start": 6.316666666666666,
+      "end": 10.0
+    },
+    {
+      "id": "claim",
+      "start": 10.0,
+      "end": 11.6
+    },
+    {
+      "id": "wall",
+      "start": 11.6,
+      "end": 14.733333333333333
+    },
+    {
+      "id": "search",
+      "start": 14.733333333333333,
+      "end": 18.95
+    },
+    {
+      "id": "brand",
+      "start": 18.95,
+      "end": 24.75
+    }
+  ],
+  "changes": [
+    "96 tiles; no title during full-screen wall",
+    "scan only after picture settles, clipped to picture transform",
+    "original 500 ms native curved flight with redesigned glass box",
+    "12-subframe motion blur, 60 fps; original-speed BGM with separate SFX"
+  ],
+  "listening_review": "not_performed"
+}

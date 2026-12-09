@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "user-audio",
+      "kind": "music",
+      "role": "usable",
+      "path": "assets/user-audio.mp3",
+      "sha256": "5b1e1077d9d2b62c931f3de6a1e9e9d220300a1579371fc7ac1d80290715962b",
+      "license": {
+        "verified": true,
+        "sync_allowed": true,
+        "edit_allowed": true,
+        "source_url": "user-provided:配音.mp3",
+        "license_url": "user-instruction:use-uploaded-mp3-for-ClipDen-film",
+        "checked_at": "2026-11-12",
+        "allowed_contexts": [
+          "user_requested_promo"
+        ],
+        "raw_redistribution_allowed": false,
+        "basis": "Explicit user instruction to use this file for this product video; no claim of public stock licensing"
+      },
+      "title": "用户提供的 配音.mp3"
+    }
+  ]
+}

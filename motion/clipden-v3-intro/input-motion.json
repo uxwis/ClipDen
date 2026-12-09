@@ -1,0 +1,528 @@
+{
+  "schema_version": 1,
+  "fps": "60",
+  "total_frames": 1485,
+  "supports_retime": false,
+  "events": [
+    {
+      "id": "hero",
+      "anchor_frame": 0,
+      "window_frames": [
+        0,
+        0
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 4.202812,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "hero-word",
+      "anchor_frame": 32,
+      "window_frames": [
+        32,
+        32
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 4.736871,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "hero-lock",
+      "anchor_frame": 95,
+      "window_frames": [
+        95,
+        95
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 5.781769,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "collect",
+      "anchor_frame": 158,
+      "window_frames": [
+        158,
+        158
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 6.838277,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "grab",
+      "anchor_frame": 189,
+      "window_frames": [
+        189,
+        189
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 7.349116,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "click",
+      "gain_db": -5,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0,
+      "source_out": 0.18
+    },
+    {
+      "id": "fly-peak",
+      "anchor_frame": 238,
+      "window_frames": [
+        238,
+        238
+      ],
+      "locked": true,
+      "kind": "motion_peak",
+      "source_music_time": 8.161814,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "air",
+      "gain_db": -9,
+      "pan": 0.3,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0.4,
+      "source_out": 1
+    },
+    {
+      "id": "drop",
+      "anchor_frame": 253,
+      "window_frames": [
+        253,
+        253
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 8.417234,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0.3,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "drop2",
+      "anchor_frame": 316,
+      "window_frames": [
+        316,
+        316
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 9.462132,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "ai",
+      "anchor_frame": 379,
+      "window_frames": [
+        379,
+        379
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 10.518639,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "scan-start",
+      "anchor_frame": 411,
+      "window_frames": [
+        411,
+        411
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 11.052698,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "scan-pass",
+      "anchor_frame": 442,
+      "window_frames": [
+        442,
+        442
+      ],
+      "locked": true,
+      "kind": "motion_peak",
+      "source_music_time": 11.563537,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "air",
+      "gain_db": -9,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0.4,
+      "source_out": 1
+    },
+    {
+      "id": "tag1",
+      "anchor_frame": 474,
+      "window_frames": [
+        474,
+        474
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 12.097596,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "tag2",
+      "anchor_frame": 505,
+      "window_frames": [
+        505,
+        505
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 12.620045,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "click",
+      "gain_db": -5,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0,
+      "source_out": 0.18
+    },
+    {
+      "id": "tag3",
+      "anchor_frame": 537,
+      "window_frames": [
+        537,
+        537
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 13.154104,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "ai-done",
+      "anchor_frame": 568,
+      "window_frames": [
+        568,
+        568
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 13.676553,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "claim",
+      "anchor_frame": 600,
+      "window_frames": [
+        600,
+        600
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 14.210612,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "claim2",
+      "anchor_frame": 631,
+      "window_frames": [
+        631,
+        631
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 14.721451,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "wall-start",
+      "anchor_frame": 696,
+      "window_frames": [
+        696,
+        696
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 15.801179,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "click",
+      "gain_db": -5,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0,
+      "source_out": 0.18
+    },
+    {
+      "id": "wall-pulse",
+      "anchor_frame": 758,
+      "window_frames": [
+        758,
+        758
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 16.834467,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "wall-pulse2",
+      "anchor_frame": 790,
+      "window_frames": [
+        790,
+        790
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 17.368526,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "wall-pulse3",
+      "anchor_frame": 821,
+      "window_frames": [
+        821,
+        821
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 17.879365,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "wall-full",
+      "anchor_frame": 853,
+      "window_frames": [
+        853,
+        853
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 18.413424,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "search",
+      "anchor_frame": 884,
+      "window_frames": [
+        884,
+        884
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 18.935873,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "search-click",
+      "anchor_frame": 947,
+      "window_frames": [
+        947,
+        947
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 19.992381,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "click",
+      "gain_db": -5,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0,
+      "source_out": 0.18
+    },
+    {
+      "id": "fire-peak",
+      "anchor_frame": 979,
+      "window_frames": [
+        979,
+        979
+      ],
+      "locked": true,
+      "kind": "motion_peak",
+      "source_music_time": 20.52644,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "whoosh",
+      "gain_db": -11,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0.7,
+      "source_out": 1.32
+    },
+    {
+      "id": "results",
+      "anchor_frame": 1042,
+      "window_frames": [
+        1042,
+        1042
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 21.571338,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "result-copy",
+      "anchor_frame": 1073,
+      "window_frames": [
+        1073,
+        1073
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 22.093787,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "morph",
+      "anchor_frame": 1137,
+      "window_frames": [
+        1137,
+        1137
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 23.150295,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "morph-peak",
+      "anchor_frame": 1169,
+      "window_frames": [
+        1169,
+        1169
+      ],
+      "locked": true,
+      "kind": "motion_peak",
+      "source_music_time": 23.684354,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "air",
+      "gain_db": -9,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035,
+      "source_in": 0.4,
+      "source_out": 1
+    },
+    {
+      "id": "logo",
+      "anchor_frame": 1200,
+      "window_frames": [
+        1200,
+        1200
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 24.195193,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed",
+      "sfx_id": "tone",
+      "gain_db": 3,
+      "pan": 0,
+      "feature": "peak",
+      "fade_in": 0.002,
+      "fade_out": 0.035
+    },
+    {
+      "id": "name",
+      "anchor_frame": 1232,
+      "window_frames": [
+        1232,
+        1232
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 24.729252,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "subtitle",
+      "anchor_frame": 1263,
+      "window_frames": [
+        1263,
+        1263
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 25.251701,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    },
+    {
+      "id": "url",
+      "anchor_frame": 1295,
+      "window_frames": [
+        1295,
+        1295
+      ],
+      "locked": true,
+      "kind": "contact",
+      "source_music_time": 25.78576,
+      "music_basis": "measured transient, editorially selected; musical semantics unreviewed"
+    }
+  ]
+}

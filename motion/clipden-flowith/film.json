@@ -1,0 +1,6 @@
+{
+  "fps": 60,
+  "bpm": 128,
+  "beatsPerShot": 8,
+  "shots": ["archive", "scan", "search", "edit", "brand"]
+}

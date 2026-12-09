@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n-text="dropWindowTitle">ClipDen · 素材收纳盒</title>
+  <link rel="stylesheet" href="drop.css">
+</head>
+<body>
+  <main id="target" class="target" data-phase="idle" aria-label="视频素材收纳盒" data-i18n-aria-label="dropBoxAria">
+    <div class="box" aria-hidden="true">
+      <!-- Reuse the supplied artwork without repainting its material or logo.
+           Source seams: lid/hinge y=1525, cavity/front y=2520 (5792×4344).
+           Crop [875,303,4905,3873] to 112px wide, inset at (8,7). -->
+      <svg class="back" viewBox="0 0 128 128">
+        <defs>
+          <clipPath id="cavity-crop"><rect x="0" y="40.961290" width="128" height="27.692605"/></clipPath>
+          <!-- Hidden backing under the front rim keeps its original squash
+               from opening a transparent seam between the raster layers. -->
+          <clipPath id="rim-backing-crop"><rect x="0" y="68.613896" width="128" height="5"/></clipPath>
+        </defs>
+        <g clip-path="url(#cavity-crop)"><image id="box-cavity-artwork" href="drop-reference.png" x="-16.317618" y="-1.420844" width="160.968734" height="120.726551"/></g>
+        <g class="catch-underlap" clip-path="url(#rim-backing-crop)"><use href="#box-cavity-artwork"/></g>
+      </svg>
+      <svg class="lid" viewBox="0 0 128 128">
+        <defs>
+          <clipPath id="lid-crop"><rect x="0" y="0" width="128" height="40.961290"/></clipPath>
+        </defs>
+        <g clip-path="url(#lid-crop)"><image href="drop-reference.png" x="-16.317618" y="-1.420844" width="160.968734" height="120.726551"/></g>
+      </svg>
+      <div class="clip">
+        <svg viewBox="0 0 42 34">
+          <rect class="second" x="8" y="2" width="31" height="23" rx="5" fill="#a0b29a" stroke="#e0e9d8" stroke-width=".7"/>
+          <rect x="3" y="7" width="33" height="24" rx="5" fill="#ecf2e5" stroke="#fbfdf8" stroke-width=".7"/>
+          <path d="M17 14v10l9-5z" fill="#60765a" stroke="#60765a" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <svg class="front" viewBox="0 0 128 128">
+        <defs>
+          <clipPath id="front-crop"><rect x="0" y="68.613896" width="128" height="59.386104"/></clipPath>
+        </defs>
+        <g clip-path="url(#front-crop)"><image href="drop-reference.png" x="-16.317618" y="-1.420844" width="160.968734" height="120.726551"/></g>
+      </svg>
+      <svg class="sparks" viewBox="0 0 96 96" fill="none" stroke="#e3efdb" stroke-width="1.2" stroke-linecap="round">
+        <path d="M6 46l6 3m3-14 4 6m71 5-6 3m-3-14-4 6"/>
+      </svg>
+    </div>
+    <output id="receipt" class="receipt" hidden aria-live="polite"></output>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="drop-target.js"></script>
+  <script src="drop.js"></script>
+</body>
+</html>

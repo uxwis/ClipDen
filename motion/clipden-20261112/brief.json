@@ -1,0 +1,32 @@
+{
+  "product": "ClipDen",
+  "tags": [
+    "clean-ui",
+    "rhythmic-underscore",
+    "technology"
+  ],
+  "publish_context": "online_video",
+  "music_asset_id": "bgm_clean",
+  "music_source_in": 73.6,
+  "music_regions": [
+    {
+      "asset_id": "bgm_clean",
+      "source_in": 73.6,
+      "source_out": 93.6,
+      "output_start": 0,
+      "gain_db": -8,
+      "fade_in": 0.12,
+      "fade_out": 0.08,
+      "section_role": "one continuous ending passage; no phrase splices"
+    }
+  ],
+  "phrase_review": "not_performed",
+  "reviewed_music_anchors": [],
+  "target_i": -16,
+  "target_tp": -1.5,
+  "duck_music_db": 2.0,
+  "music_choice_basis": "Lower measured density/level than Deep Techno, slower candidate pulse than Cat Walk, and a continuous measured decay available at source 91.5-93.6. Not an asserted listening audition.",
+  "visual_timing_basis": "Narrative/readability and continuous object transforms. Signal candidates considered for editorial placement; no inferred transient is labeled a confirmed musical downbeat.",
+  "listening_review": "not_performed",
+  "delivery_status": "review_version_pending_auditory_review"
+}

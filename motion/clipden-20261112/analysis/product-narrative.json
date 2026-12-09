@@ -1,0 +1,22 @@
+{
+  "product": "ClipDen",
+  "source_of_truth": [
+    "website/dist/index.html",
+    "website/dist/app.js",
+    "desktop/README.md"
+  ],
+  "promise": "让灵感，有迹可循。",
+  "story": "从「我存过」到「就在这」：拖入素材、AI 中文标签与摘要、关键词查找。",
+  "ui": "Official website interactive demo, captured locally. Example media and generated results are identified as examples.",
+  "constraints": [
+    "Windows x64",
+    "AI labeling requires a configured model",
+    "Original videos stay at their source paths",
+    "No claim of full-video cloud upload or automatic offline setup"
+  ],
+  "reference_policy": "R05 visual only: silent track. R07 and R08 effective audio measured; semantics unreviewed. All reference audio is reference_only and excluded.",
+  "listening_review": "not_performed",
+  "reason": "This execution environment provides signal and image inspection but no actual auditory perception.",
+  "publish_context": "online_video",
+  "date": "2026-11-12"
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' tagger:; media-src tagger:">
+  <title>ClipDen</title>
+  <link rel="stylesheet" href="asset-drawer.css">
+  <script src="i18n.js" defer></script>
+  <script src="media.js" defer></script>
+  <script src="asset-drawer.js" defer></script>
+</head>
+<body>
+  <header class="heading">
+    <img src="icon.svg" width="26" height="26" alt="" draggable="false">
+    <h1 data-i18n-text="assetDrawer">素材抽屉</h1>
+    <button id="close" type="button" aria-label="收起素材抽屉" data-i18n-aria-label="closeDrawer" data-i18n-title="closeDrawer">×</button>
+  </header>
+  <div class="search-field">
+    <input id="search" type="search" maxlength="200" autocomplete="off" spellcheck="false" aria-controls="results"
+      placeholder="搜索文件名、标签或关键词" data-i18n-placeholder="drawerSearch" data-i18n-aria-label="drawerSearch">
+  </div>
+  <main class="results" id="results" aria-labelledby="results-title">
+    <h2 id="results-title"></h2>
+    <ul id="assets"></ul>
+    <p id="empty" role="status" hidden></p>
+    <button id="more" type="button" data-i18n-text="drawerMore" hidden>加载更多</button>
+  </main>
+  <footer id="feedback" hidden>
+    <p id="status" role="status"></p>
+    <button id="relink" type="button" data-i18n-text="relink" hidden>重新关联</button>
+  </footer>
+</body>
+</html>

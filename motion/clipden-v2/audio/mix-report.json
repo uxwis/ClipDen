@@ -1,0 +1,40 @@
+{
+  "sample_rate": 48000,
+  "sample_count": 1440000,
+  "duration_seconds": 30.0,
+  "master": "D:\\Codex\\ai-video-tagger\\motion\\clipden-v2\\audio\\mix.wav",
+  "premaster_measurement": {
+    "input_i": "-13.72",
+    "input_tp": "-6.28",
+    "input_lra": "0.60",
+    "input_thresh": "-23.75",
+    "output_i": "-15.94",
+    "output_tp": "-8.55",
+    "output_lra": "0.70",
+    "output_thresh": "-25.94",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.06"
+  },
+  "master_measurement": {
+    "input_i": "-16.00",
+    "input_tp": "-8.56",
+    "input_lra": "0.70",
+    "input_thresh": "-26.00",
+    "output_i": "-15.94",
+    "output_tp": "-8.55",
+    "output_lra": "0.70",
+    "output_thresh": "-25.94",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.06"
+  },
+  "placements": [
+    {
+      "cue_id": "user-full-track",
+      "sample_start": 0,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 1416882
+    }
+  ],
+  "stem_policy": "internal project working files; consult asset license before redistribution. Source skill packages do not contain stock audio.",
+  "listening_review": "not_performed"
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "fps": "60",
+  "total_frames": 1800,
+  "supports_retime": false,
+  "events": [
+    {
+      "id": "drop-first",
+      "kind": "visual_feature",
+      "anchor_frame": 235,
+      "window_frames": [
+        235,
+        235
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "drop-batch",
+      "kind": "visual_feature",
+      "anchor_frame": 356,
+      "window_frames": [
+        356,
+        356
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "ai-tags",
+      "kind": "visual_feature",
+      "anchor_frame": 621,
+      "window_frames": [
+        621,
+        621
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "mosaic-start",
+      "kind": "visual_feature",
+      "anchor_frame": 786,
+      "window_frames": [
+        786,
+        786
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "mosaic-full",
+      "kind": "visual_feature",
+      "anchor_frame": 1025,
+      "window_frames": [
+        1025,
+        1025
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "search-trigger",
+      "kind": "visual_feature",
+      "anchor_frame": 1172,
+      "window_frames": [
+        1172,
+        1172
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "fireworks-peak",
+      "kind": "visual_feature",
+      "anchor_frame": 1209,
+      "window_frames": [
+        1209,
+        1209
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "results-settle",
+      "kind": "visual_feature",
+      "anchor_frame": 1301,
+      "window_frames": [
+        1301,
+        1301
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    },
+    {
+      "id": "logo-resolve",
+      "kind": "visual_feature",
+      "anchor_frame": 1558,
+      "window_frames": [
+        1558,
+        1558
+      ],
+      "locked": true,
+      "audio_basis": "existing mixed-source transient; musical semantics unreviewed"
+    }
+  ]
+}

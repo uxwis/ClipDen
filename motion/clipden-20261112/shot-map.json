@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "product": "ClipDen",
+  "mode": "cross-brand adaptation",
+  "fps": "60",
+  "total_frames": 1200,
+  "size": [
+    1920,
+    1080
+  ],
+  "shots": [
+    {
+      "id": "remember",
+      "start_frame": 0,
+      "end_frame_exclusive": 168,
+      "copy": "我存过。",
+      "action": "大字与周边素材相互让位；建立找素材的情境。",
+      "reference_grammar": "R08: oversized typography / density contrast"
+    },
+    {
+      "id": "collect",
+      "start_frame": 168,
+      "end_frame_exclusive": 300,
+      "copy": "拖一下，就收好了。",
+      "action": "同一张日出照片落入 ClipDen 收纳窗口。",
+      "reference_grammar": "R05: object identity across UI and macro"
+    },
+    {
+      "id": "understand",
+      "start_frame": 300,
+      "end_frame_exclusive": 492,
+      "copy": "让画面，变成线索。",
+      "action": "日出照片推近；AI 扫描，中文标签与摘要生成。",
+      "reference_grammar": "R05: camera into native control"
+    },
+    {
+      "id": "connect",
+      "start_frame": 492,
+      "end_frame_exclusive": 648,
+      "copy": "山川 / 日出 / 旅行",
+      "action": "日出标签进入拼片，继而展开成同一搜索框。",
+      "reference_grammar": "R08 capsule contraction and release; R07 control causality"
+    },
+    {
+      "id": "find",
+      "start_frame": 648,
+      "end_frame_exclusive": 882,
+      "copy": "搜一个词，找回那一帧。",
+      "action": "官网真实演示 UI；搜索日出得到匹配结果，摄影机移向结果。",
+      "reference_grammar": "R05: macro -> full UI -> macro"
+    },
+    {
+      "id": "rediscover",
+      "start_frame": 882,
+      "end_frame_exclusive": 1032,
+      "copy": "就在这。",
+      "action": "同一搜索结果铺满画面，留出阅读与欣赏的呼吸。",
+      "reference_grammar": "R08: scale and density contrast"
+    },
+    {
+      "id": "brand",
+      "start_frame": 1032,
+      "end_frame_exclusive": 1200,
+      "copy": "让灵感，有迹可循。",
+      "action": "照片收为拼片，原始品牌标识与 Windows 下载 CTA 落定。",
+      "reference_grammar": "R08: grouped brand ending"
+    }
+  ],
+  "shared_objects": {
+    "hero-photo": "assets/clip-08.jpg from collection to analysis to search result to full-frame",
+    "sunrise-tag": "AI output -> organic mosaic -> search field",
+    "brand-mark": "unaltered paths from official clipden.svg"
+  },
+  "minimum_reading_seconds": {
+    "intro": 1.25,
+    "collect": 1.3,
+    "analysis_title": 2,
+    "search": 1.7,
+    "rediscover": 1.3,
+    "brand": 2.15
+  }
+}

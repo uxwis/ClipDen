@@ -1,0 +1,10 @@
+﻿event_id,frame,visual_seconds,bus,asset_id,source_in,source_out,output_start,feature,feature_offset,detected_feature_seconds,error_ms,correlation,status
+collect-flight,210,3.5,sfx,whoosh,0.5,1.32,2.92475,peak,0.57525,3.5,0.0,0.27238475406270085,pass
+drop-contact,252,4.2,sfx,click,0,0.2,4.2,attack,0.0,4.2,0.0,0.6767136637697683,pass
+scan-complete,390,6.5,sfx,tone,0,0.199478,6.5,attack,0.0,6.5,0.0,0.2710968869850824,pass
+mosaic-flight,528,8.8,texture,air,0.25,1.65,8.334687500000001,peak,0.4653125,8.808270833333333,8.270833333332561,0.342794751219247,pass
+tag-to-search,624,10.4,sfx,whoosh,0.5,1.32,9.813354166666667,peak,0.5866458333333333,10.4,0.0,0.23733119446917847,pass
+search-contact,696,11.6,sfx,click,0,0.2,11.6,attack,0.0,11.6,0.0,0.7758698529001515,pass
+result-resolve,738,12.3,sfx,tone,0,0.199478,12.3,attack,0.0,12.3,0.0,0.25565602354170486,pass
+result-push,852,14.2,texture,air,0.25,1.65,13.7346875,peak,0.4653125,14.200020833333333,0.020833333334024928,0.34899576536333565,pass
+brand-resolve,1056,17.6,sfx,tone,0,0.199478,17.6,attack,0.0,17.6,0.0,0.3457426562622749,pass

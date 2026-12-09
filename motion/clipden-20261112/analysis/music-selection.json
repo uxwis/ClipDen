@@ -1,0 +1,48 @@
+{
+  "selected": "Close Up",
+  "author": "Michael Ramir C.",
+  "asset_id": "bgm_clean",
+  "source_in": 73.6,
+  "source_out": 93.6,
+  "alternatives": [
+    {
+      "id": "bgm_type",
+      "title": "Cat Walk",
+      "author": "Arulo",
+      "candidate_bpm": 129.199,
+      "decision": "Denser rapid pulse; less room for Chinese reading and subtle UI gestures."
+    },
+    {
+      "id": "bgm_3d",
+      "title": "Deep Techno Ambience",
+      "author": "Alejandro Magaña (A. M.)",
+      "candidate_bpm": 126.048,
+      "decision": "Much higher measured RMS and more sculptural/techno emphasis than this creator library needs."
+    }
+  ],
+  "ending": {
+    "measured_decay_source": [
+      91.5,
+      93.6
+    ],
+    "output": [
+      17.9,
+      20
+    ],
+    "perceived_resolution": "unreviewed"
+  },
+  "candidate_bpm": 105.469,
+  "bpm_status": "algorithmic candidate, not a reviewed beat grid",
+  "phrase_review": "not_performed",
+  "listening_review": "not_performed",
+  "primary_pages": [
+    "https://mixkit.co/free-stock-music/instrument/synth/",
+    "https://mixkit.co/free-stock-music/house/",
+    "https://mixkit.co/free-stock-music/techno/"
+  ],
+  "license_pages": [
+    "https://mixkit.co/license/modal/musicFree/",
+    "https://mixkit.co/license/modal/sfxFree/"
+  ],
+  "checked_at": "2026-11-12"
+}

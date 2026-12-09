@@ -1,0 +1,148 @@
+{
+  "sample_rate": 48000,
+  "sample_count": 1188000,
+  "duration_seconds": 24.75,
+  "master": "D:\\Codex\\ai-video-tagger\\motion\\clipden-v3\\audio\\mix.wav",
+  "premaster_measurement": {
+    "input_i": "-18.16",
+    "input_tp": "-0.95",
+    "input_lra": "11.80",
+    "input_thresh": "-28.86",
+    "output_i": "-16.11",
+    "output_tp": "-1.30",
+    "output_lra": "0.90",
+    "output_thresh": "-26.49",
+    "normalization_type": "dynamic",
+    "target_offset": "0.11"
+  },
+  "master_measurement": {
+    "input_i": "-16.15",
+    "input_tp": "-1.41",
+    "input_lra": "11.70",
+    "input_thresh": "-26.85",
+    "output_i": "-16.05",
+    "output_tp": "-1.44",
+    "output_lra": "0.80",
+    "output_thresh": "-26.43",
+    "normalization_type": "dynamic",
+    "target_offset": "0.05"
+  },
+  "placements": [
+    {
+      "cue_id": "music-00",
+      "sample_start": 0,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 1188000
+    },
+    {
+      "cue_id": "fx-hero",
+      "sample_start": 0,
+      "trimmed_preroll_samples": 112,
+      "sample_count": 9463
+    },
+    {
+      "cue_id": "fx-hero-lock",
+      "sample_start": 75888,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-grab",
+      "sample_start": 148133,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 8640
+    },
+    {
+      "cue_id": "fx-fly-peak",
+      "sample_start": 175265,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 28800
+    },
+    {
+      "cue_id": "fx-drop",
+      "sample_start": 202288,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-drop2",
+      "sample_start": 252688,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-scan-pass",
+      "sample_start": 338465,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 28800
+    },
+    {
+      "cue_id": "fx-tag1",
+      "sample_start": 379088,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-tag2",
+      "sample_start": 400933,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 8640
+    },
+    {
+      "cue_id": "fx-tag3",
+      "sample_start": 429488,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-wall-start",
+      "sample_start": 553733,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 8640
+    },
+    {
+      "cue_id": "fx-wall-pulse",
+      "sample_start": 606288,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-wall-full",
+      "sample_start": 682288,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-search-click",
+      "sample_start": 754533,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 8640
+    },
+    {
+      "cue_id": "fx-fire-peak",
+      "sample_start": 764641,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 29760
+    },
+    {
+      "cue_id": "fx-results",
+      "sample_start": 833488,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-morph-peak",
+      "sample_start": 920065,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 28800
+    },
+    {
+      "cue_id": "fx-logo",
+      "sample_start": 959888,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    }
+  ],
+  "stem_policy": "internal project working files; consult asset license before redistribution. Source skill packages do not contain stock audio.",
+  "listening_review": "not_performed"
+}

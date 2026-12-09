@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "sample_rate": 48000,
+  "fps": "60",
+  "total_frames": 1800,
+  "duration_seconds": 30,
+  "registry": "D:\\Codex\\ai-video-tagger\\motion\\clipden-v2\\audio-registry.json",
+  "motion_events_sha256": "c2930818175e18f6fb41bac45495de820a8257cc6f721d4e6c10f89b8ad26dd2",
+  "publish_context": "user_requested_promo",
+  "music_selection": {
+    "asset_id": "user-audio",
+    "mode": "explicit user supplied audio"
+  },
+  "music_regions": [
+    {
+      "id": "user-full-track",
+      "asset_id": "user-audio",
+      "bus": "bgm",
+      "source_in": 0,
+      "source_out": 29.518375,
+      "output_start": 0,
+      "gain_db": -7,
+      "fade_in": 0.005,
+      "fade_out": 0.025,
+      "section_role": "entire original user soundtrack, no repetition, no time stretch"
+    }
+  ],
+  "effects": [],
+  "embedded_audio_anchors": [
+    {
+      "event_id": "drop-first",
+      "source_time": 3.912562,
+      "visual_frame": 235,
+      "strength": 1.5194,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "drop-batch",
+      "source_time": 5.932698,
+      "visual_frame": 356,
+      "strength": 1.3008,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "ai-tags",
+      "source_time": 10.34449,
+      "visual_frame": 621,
+      "strength": 1.8976,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "mosaic-start",
+      "source_time": 13.107664,
+      "visual_frame": 786,
+      "strength": 1.2605,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "mosaic-full",
+      "source_time": 17.078277,
+      "visual_frame": 1025,
+      "strength": 1.082,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "search-trigger",
+      "source_time": 19.527982,
+      "visual_frame": 1172,
+      "strength": 0.8209,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "fireworks-peak",
+      "source_time": 20.143311,
+      "visual_frame": 1209,
+      "strength": 1.836,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "results-settle",
+      "source_time": 21.687438,
+      "visual_frame": 1301,
+      "strength": 1.0051,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    },
+    {
+      "event_id": "logo-resolve",
+      "source_time": 25.959909,
+      "visual_frame": 1558,
+      "strength": 1.4614,
+      "semantic_status": "unreviewed existing mixed-source transient, not isolated SFX"
+    }
+  ],
+  "mix": {
+    "target_i": -16,
+    "target_tp": -1.5,
+    "duck_music_db": 0
+  },
+  "listening_review": "not_performed",
+  "warnings": [
+    "The supplied file is retained as one mixed soundtrack; it is not relabeled as isolated voice/music/SFX stems."
+  ]
+}

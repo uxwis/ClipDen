@@ -1,0 +1,103 @@
+{
+  "product_asset_source": "ClipDen website source in the user workspace",
+  "capture_device_scale": 1.5,
+  "photo_credits": "credits.json",
+  "ui": "actual website demo; example media and AI results",
+  "assets": [
+    {
+      "file": "assets/clip-01.jpg",
+      "sha256": "6ff868ee00a39718be2d01a5e73aa700de3dc0dbf9401a73545bf35d49d96be8",
+      "size_bytes": 141483
+    },
+    {
+      "file": "assets/clip-02.jpg",
+      "sha256": "f825728346f1b1ee5f88e5bc94168f497584295bfa4d06093182cdd6fb367751",
+      "size_bytes": 126693
+    },
+    {
+      "file": "assets/clip-03.jpg",
+      "sha256": "37405b5c4410da917072d4b4c53525eb5a2e56cf6e0ce6dbd42f43257eb1c1ec",
+      "size_bytes": 17928
+    },
+    {
+      "file": "assets/clip-04.jpg",
+      "sha256": "8628d8ee1ee134f55d2f14c581adc05a5c3a968c95aa33437220451049dc24ea",
+      "size_bytes": 109490
+    },
+    {
+      "file": "assets/clip-05.jpg",
+      "sha256": "0dd829d998c87f78f5dc8c5826d8c4fd0eb713e14dfca3f85364630504bfb4cd",
+      "size_bytes": 74051
+    },
+    {
+      "file": "assets/clip-06.jpg",
+      "sha256": "a658768bdf66912b1b9cb2258bb3c4995910139850f28dbf5dc9a4b61363163a",
+      "size_bytes": 162628
+    },
+    {
+      "file": "assets/clip-07.jpg",
+      "sha256": "d3914f58ecceb1e3de6c0dfc8980b40ac93a3d5cecfe0301bef87ad1549bc749",
+      "size_bytes": 66038
+    },
+    {
+      "file": "assets/clip-08.jpg",
+      "sha256": "f36e68b9d6689f367bb6eb898fa4f8d98b36fc32f8e66e1252dd21b0c73a0aae",
+      "size_bytes": 40464
+    },
+    {
+      "file": "assets/clipden.svg",
+      "sha256": "33423bf7e0e1e6515b94f006da53870172447a27513247307414c0c214cf8d1c",
+      "size_bytes": 2195
+    },
+    {
+      "file": "assets/credits.json",
+      "sha256": "e2db45595e9a54acb3033a5f2d1528a7acd8042a22c1172f3f1eab2684de9d87",
+      "size_bytes": 1357
+    },
+    {
+      "file": "assets/logo.png",
+      "sha256": "9f5f0ca3181d128e9693d87ad89b51ee8c6adaf88d6dc27cae362274b00d319f",
+      "size_bytes": 24081
+    },
+    {
+      "file": "assets/official-homepage.png",
+      "sha256": "522769546d53bddecd327c087d17fa5b420fa54d2c7a13257e3c59e6a3a83d2a",
+      "size_bytes": 1264499
+    },
+    {
+      "file": "assets/ui-bounds.json",
+      "sha256": "508036e1a59775d82f67762d1036a7505e31349e2a88314be7682272001f69fe",
+      "size_bytes": 429
+    },
+    {
+      "file": "assets/ui-detail.png",
+      "sha256": "6f7618b4fdfdf971789cd48b5c7dd7a9ea065d257e9d267b869d31464bc19c8b",
+      "size_bytes": 382759
+    },
+    {
+      "file": "assets/ui-library.png",
+      "sha256": "8231a924ef40a615ac41bac390247618c3fdb6b5fd9852ac88168553be49548a",
+      "size_bytes": 1298366
+    },
+    {
+      "file": "assets/ui-result-card.png",
+      "sha256": "948afbb3a59116a505d6a81e20e793cc640e8f1d588a7329724520379ab1e6b6",
+      "size_bytes": 124161
+    },
+    {
+      "file": "assets/ui-search-base.png",
+      "sha256": "3ec3652f7049e5235fa7d5b4e21efc4142e6aa01bdf6bd219b8a29f771c57521",
+      "size_bytes": 21636
+    },
+    {
+      "file": "assets/ui-search.png",
+      "sha256": "782c4b4973310aa5ace36492f7f6c97ebacf44d210d0fd444171e07f7c7cb75d",
+      "size_bytes": 163266
+    },
+    {
+      "file": "assets/ui-tags.png",
+      "sha256": "d4fd16408bfbada847701dc459c2d4cbeabe2ef761e13c1d661c1d7692157ac3",
+      "size_bytes": 127687
+    }
+  ]
+}

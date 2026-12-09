@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "fps": "60",
+  "total_frames": 1200,
+  "supports_retime": false,
+  "events": [
+    {
+      "id": "intro-word",
+      "kind": "settle",
+      "anchor_frame": 36,
+      "window_frames": [
+        36,
+        36
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "object_id": "intro-copy"
+    },
+    {
+      "id": "collect-flight",
+      "kind": "motion_peak",
+      "anchor_frame": 210,
+      "window_frames": [
+        210,
+        210
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "peak",
+      "source_in": 0.5,
+      "source_out": 1.32,
+      "gain_db": -17,
+      "pan": -0.15,
+      "object_id": "hero-photo",
+      "motion_interval_frames": [
+        168,
+        252
+      ],
+      "motion_curve": "quintic smoothstep; derivative maximum at center",
+      "sfx_id": "whoosh"
+    },
+    {
+      "id": "drop-contact",
+      "kind": "contact",
+      "anchor_frame": 252,
+      "window_frames": [
+        252,
+        252
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "attack",
+      "source_out": 0.2,
+      "gain_db": -7,
+      "object_id": "hero-photo",
+      "sfx_id": "click"
+    },
+    {
+      "id": "scan-complete",
+      "kind": "settle",
+      "anchor_frame": 390,
+      "window_frames": [
+        390,
+        390
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "attack",
+      "gain_db": -4,
+      "object_id": "scan-line",
+      "sfx_id": "tone"
+    },
+    {
+      "id": "tags-resolve",
+      "kind": "settle",
+      "anchor_frame": 414,
+      "window_frames": [
+        414,
+        414
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "object_id": "sunrise-tag"
+    },
+    {
+      "id": "mosaic-flight",
+      "kind": "motion_peak",
+      "anchor_frame": 528,
+      "window_frames": [
+        528,
+        528
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "peak",
+      "bus": "texture",
+      "source_in": 0.25,
+      "source_out": 1.65,
+      "gain_db": -19,
+      "pan": 0.2,
+      "object_id": "sunrise-tag",
+      "motion_interval_frames": [
+        498,
+        558
+      ],
+      "motion_curve": "quintic smoothstep; derivative maximum at center",
+      "velocity_envelope": [
+        {
+          "relative_frame": -30,
+          "gain_db": -20
+        },
+        {
+          "relative_frame": 0,
+          "gain_db": 0
+        },
+        {
+          "relative_frame": 30,
+          "gain_db": -20
+        }
+      ],
+      "sfx_id": "air"
+    },
+    {
+      "id": "tag-to-search",
+      "kind": "motion_peak",
+      "anchor_frame": 624,
+      "window_frames": [
+        624,
+        624
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "peak",
+      "source_in": 0.5,
+      "source_out": 1.32,
+      "gain_db": -18,
+      "pan": 0.25,
+      "object_id": "sunrise-tag",
+      "motion_interval_frames": [
+        600,
+        648
+      ],
+      "motion_curve": "quintic smoothstep; derivative maximum at center",
+      "sfx_id": "whoosh"
+    },
+    {
+      "id": "search-contact",
+      "kind": "contact",
+      "anchor_frame": 696,
+      "window_frames": [
+        696,
+        696
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "attack",
+      "source_out": 0.2,
+      "gain_db": -7,
+      "object_id": "search-field",
+      "sfx_id": "click"
+    },
+    {
+      "id": "result-resolve",
+      "kind": "settle",
+      "anchor_frame": 738,
+      "window_frames": [
+        738,
+        738
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "attack",
+      "gain_db": -12,
+      "object_id": "hero-photo",
+      "sfx_id": "tone"
+    },
+    {
+      "id": "result-push",
+      "kind": "motion_peak",
+      "anchor_frame": 852,
+      "window_frames": [
+        852,
+        852
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "peak",
+      "bus": "texture",
+      "source_in": 0.25,
+      "source_out": 1.65,
+      "gain_db": -17,
+      "pan": -0.1,
+      "object_id": "hero-photo",
+      "motion_interval_frames": [
+        816,
+        888
+      ],
+      "motion_curve": "quintic smoothstep; derivative maximum at center",
+      "velocity_envelope": [
+        {
+          "relative_frame": -36,
+          "gain_db": -20
+        },
+        {
+          "relative_frame": 0,
+          "gain_db": 0
+        },
+        {
+          "relative_frame": 36,
+          "gain_db": -20
+        }
+      ],
+      "sfx_id": "air"
+    },
+    {
+      "id": "found-word",
+      "kind": "settle",
+      "anchor_frame": 918,
+      "window_frames": [
+        918,
+        918
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "object_id": "found-copy"
+    },
+    {
+      "id": "brand-resolve",
+      "kind": "settle",
+      "anchor_frame": 1056,
+      "window_frames": [
+        1056,
+        1056
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "feature": "attack",
+      "gain_db": -5,
+      "object_id": "brand-mark",
+      "sfx_id": "tone"
+    },
+    {
+      "id": "cta-resolve",
+      "kind": "settle",
+      "anchor_frame": 1092,
+      "window_frames": [
+        1092,
+        1092
+      ],
+      "locked": true,
+      "priority": 0.9,
+      "object_id": "download-cta"
+    }
+  ]
+}

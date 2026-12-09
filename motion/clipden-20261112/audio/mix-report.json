@@ -1,0 +1,94 @@
+{
+  "sample_rate": 48000,
+  "sample_count": 960000,
+  "duration_seconds": 20.0,
+  "master": "D:\\Codex\\ai-video-tagger\\motion\\clipden-20261112\\audio\\mix.wav",
+  "premaster_measurement": {
+    "input_i": "-22.66",
+    "input_tp": "-8.31",
+    "input_lra": "5.90",
+    "input_thresh": "-33.41",
+    "output_i": "-15.98",
+    "output_tp": "-1.30",
+    "output_lra": "1.10",
+    "output_thresh": "-26.40",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.02"
+  },
+  "master_measurement": {
+    "input_i": "-16.00",
+    "input_tp": "-1.65",
+    "input_lra": "5.90",
+    "input_thresh": "-26.75",
+    "output_i": "-15.99",
+    "output_tp": "-1.30",
+    "output_lra": "1.10",
+    "output_thresh": "-26.40",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.01"
+  },
+  "placements": [
+    {
+      "cue_id": "music-00",
+      "sample_start": 0,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 960000
+    },
+    {
+      "cue_id": "fx-collect-flight",
+      "sample_start": 140388,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 39360
+    },
+    {
+      "cue_id": "fx-drop-contact",
+      "sample_start": 201600,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9600
+    },
+    {
+      "cue_id": "fx-scan-complete",
+      "sample_start": 312000,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-mosaic-flight",
+      "sample_start": 400065,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 67200
+    },
+    {
+      "cue_id": "fx-tag-to-search",
+      "sample_start": 471041,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 39360
+    },
+    {
+      "cue_id": "fx-search-contact",
+      "sample_start": 556800,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9600
+    },
+    {
+      "cue_id": "fx-result-resolve",
+      "sample_start": 590400,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    },
+    {
+      "cue_id": "fx-result-push",
+      "sample_start": 659265,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 67200
+    },
+    {
+      "cue_id": "fx-brand-resolve",
+      "sample_start": 844800,
+      "trimmed_preroll_samples": 0,
+      "sample_count": 9575
+    }
+  ],
+  "stem_policy": "internal project working files; consult asset license before redistribution. Source skill packages do not contain stock audio.",
+  "listening_review": "not_performed"
+}

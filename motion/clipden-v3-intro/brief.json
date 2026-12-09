@@ -1,0 +1,25 @@
+{
+  "tags": [
+    "rhythmic",
+    "electronic"
+  ],
+  "publish_context": "online_video",
+  "music_asset_id": "blink",
+  "music_regions": [
+    {
+      "asset_id": "blink",
+      "bus": "bgm",
+      "source_in": 4.202812,
+      "source_out": 28.952812,
+      "output_start": 0,
+      "gain_db": -8,
+      "fade_in": 0.004,
+      "fade_out": 0.65,
+      "section_role": "continuous source passage, original speed; opening 4.20 seconds and last 0.97 seconds omitted"
+    }
+  ],
+  "phrase_review": "not_performed",
+  "target_i": -16,
+  "target_tp": -1.5,
+  "duck_music_db": 1.5
+}

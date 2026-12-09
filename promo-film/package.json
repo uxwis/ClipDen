@@ -1,0 +1,12 @@
+{
+  "name": "clipden-promo-film",
+  "private": true,
+  "type": "module",
+  "description": "ClipDen launch film: Blender Python 3D plates + HTML/CSS/JS Liquid Glass motion graphics + FFmpeg 1080p60 compositing.",
+  "scripts": {
+    "stills": "node scripts/render.mjs src/film.html stills out/stills"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

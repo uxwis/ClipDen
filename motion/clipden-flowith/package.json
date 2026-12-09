@@ -1,0 +1,13 @@
+{
+  "name": "clipden-archive-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "plates": "node scripts/plates.mjs",
+    "stills": "node scripts/render.mjs stills",
+    "export": "node scripts/export.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "23.11.1"
+  }
+}

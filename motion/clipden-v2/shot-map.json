@@ -1,0 +1,53 @@
+{
+  "fps": 60,
+  "total_frames": 1800,
+  "shots": [
+    {
+      "id": "purpose",
+      "start_frame": 0,
+      "end_frame_exclusive": 144,
+      "copy": "为视频而生的，本地检索库。"
+    },
+    {
+      "id": "collect",
+      "start_frame": 144,
+      "end_frame_exclusive": 444,
+      "copy": "按住 Shift，随手一拖。"
+    },
+    {
+      "id": "analyze",
+      "start_frame": 444,
+      "end_frame_exclusive": 780,
+      "copy": "AI 看画面，自动打标。"
+    },
+    {
+      "id": "mosaic",
+      "start_frame": 780,
+      "end_frame_exclusive": 1110,
+      "copy": "让每一帧，都有可找的线索。"
+    },
+    {
+      "id": "search",
+      "start_frame": 1110,
+      "end_frame_exclusive": 1410,
+      "copy": "搜「山川」，就留下山川。"
+    },
+    {
+      "id": "brand",
+      "start_frame": 1410,
+      "end_frame_exclusive": 1800,
+      "copy": "ClipDen · 你的本地视频检索库 · https://wiws.me"
+    }
+  ],
+  "continuous_objects": [
+    "native desktop fly() sprite and box",
+    "same 48 desktop-tessellated tiles through fill and fireworks",
+    "three selected result polygons interpolate vertex-for-vertex into original logo paths"
+  ],
+  "palette": {
+    "background": "#202022",
+    "panel": "#2b2b2e",
+    "text": "#ecebed",
+    "accent": "#9adcf7"
+  }
+}

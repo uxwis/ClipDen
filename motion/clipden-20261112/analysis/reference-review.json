@@ -1,0 +1,37 @@
+{
+  "reference_type": "cross-product motion and sound-structure adaptation; no pixel matching claim",
+  "main_visual": {
+    "id": "R05",
+    "file": "eJUKwIx8X48LLjVZRh7kBAsFjM.webm",
+    "source_fps": 30,
+    "audio": "silent_track",
+    "adopted": "UI -> isolated object -> tag -> UI, with one persistent object"
+  },
+  "support": [
+    {
+      "id": "R08",
+      "source_fps": 30,
+      "audio": "effective",
+      "adopted": "oversized short copy, capsule shrink/hold/release, density contrast",
+      "signal_note": "final quarter measured energy falls strongly; no musical semantics inferred"
+    },
+    {
+      "id": "R07",
+      "source_fps": 60,
+      "audio": "effective",
+      "adopted": "causal control transitions; peak sound aligned to main speed peak"
+    }
+  ],
+  "visual_inspection": [
+    "05-2fps-01.jpg",
+    "08-2fps-01.jpg",
+    "fine-R07-circle-expansion.jpg"
+  ],
+  "audio_separation": "No source stems available; no mixed reference track treated as reusable SFX or music.",
+  "listening_review": {
+    "status": "not_performed",
+    "reviewer": null,
+    "reason": "No auditory perception interface in this execution environment."
+  },
+  "reference_audio_reused": false
+}

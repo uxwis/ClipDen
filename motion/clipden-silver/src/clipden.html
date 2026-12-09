@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>ClipDen · 底片库</title><link rel="stylesheet" href="clipden.css"><script defer src="clipden.js"></script></head>
+<body><main id="stage">
+<svg width="0" height="0" aria-hidden="true">
+  <defs>
+    <filter id="plate-focus" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="plate-blur" stdDeviation="0" edgeMode="duplicate"/>
+    </filter>
+  </defs>
+</svg>
+<img id="plate" alt=""><div id="shade"></div>
+<section id="analysis"><div id="gate"><i id="scanline"></i></div><div id="tracker"><i></i><i></i><i></i><i></i><strong>徒步者</strong></div><div id="tags"><span>山川</span><span>日出</span><span>徒步</span></div></section>
+<section id="library" class="glass"><header><img src="../assets/clipden.svg" alt="">ClipDen <em>视频库</em></header>
+<div class="searchbox"><i></i><b id="query"></b><span id="caret"></span></div>
+<div id="results"><div class="result" id="hit"><img src="../assets/clip-08.jpg" alt="山脊上的徒步者"><div class="caption">停在这里，看一会儿.mov <small>00:21</small></div></div>
+<div class="result" id="alt1"><img src="../assets/clip-06.jpg" alt="海浪"><div class="caption">海面掠影.mov</div></div>
+<div class="result" id="alt2"><img src="../assets/clip-02.jpg" alt="城市夜景"><div class="caption">雨夜街头.mov</div></div>
+<div id="metadata"><small>AI 画面摘要</small><h2>日出时分，<br>徒步者走过山脊。</h2><div>山川　 /　 日出　 /　 徒步</div></div>
+</div></section>
+<section id="drawer" class="glass"><header><img src="../assets/clipden.svg" alt="">素材抽屉</header><div class="searchbox"><i></i>日出</div></section>
+<section id="track" class="glass"><header>剪辑时间线</header><div class="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span></div><div class="lane"><span>V1</span><div class="prior"></div></div><div class="audio"><span>A1</span><i></i></div><div id="needle"></div></section>
+<div id="drag"><div class="thumb"></div><span>停在这里，看一会儿.mov</span></div><div id="cursor"></div>
+<div id="caption"></div><div id="end"><div><img src="../assets/clipden.svg" alt=""><b>ClipDen</b></div><p>为剪辑而做的 AI 视频素材库</p><small>Windows　·　wiws.me</small></div>
+</main></body></html>
+
