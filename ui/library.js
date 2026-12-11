@@ -14,16 +14,32 @@ const videoContent = byId("video-content");
 const grid = byId("grid");
 const pendingTasks = byId("pending-tasks");
 const pendingList = byId("pending-list");
+const pendingTrack = byId("pending-track");
 const details = byId("details");
 const detailContent = byId("detail-content");
 const dialog = byId("settings-dialog");
 const relinkDialog = byId("relink-dialog");
+let relinkStatus;
 const openRelink = installRelinkDialog({
-  api, t, formatBytes,
+  api, t, formatBytes, motionEnabled: emptyMotionEnabled,
+  onStatus: (id, label) => {
+    relinkStatus = label ? { id, label } : undefined;
+    const warning = byId("missing-source-status");
+    if (warning && state.selected === id) warning.textContent = label || t("missingFileHint");
+  },
   onLinked: () => { notify(t("relinked")); run(refresh); },
 });
 const form = byId("settings-form");
-const state = { view: "library", query: "", tag: "", tagVideoQuery: "", returnTag: "", pendingPage: 0, selected: null };
+const state = { view: "library", query: "", tag: "", tagVideoQuery: "", returnTag: "", selected: null };
+const selectedIds = new Set();
+let selectionAnchor;
+let removing = false;
+let removalToastTimer;
+let pendingRevision = 0;
+let pendingFrame = 0;
+let pendingDrag;
+let suppressPendingClick = false;
+const pendingStep = 124;
 const directory = { query: "", scrollTop: 0 };
 const languageSelect = byId("app-language");
 const detailSlider = byId("tag-detail");
@@ -31,6 +47,28 @@ let savedTagging = tagging.defaults;
 let pendingTagging;
 let savingTagging = false;
 let settings;
+let updateState;
+
+function renderUpdate(status = updateState) {
+  updateState = status;
+  const panel = byId("settings-updates");
+  panel.hidden = !status;
+  const restarting = status?.phase === "installing";
+  const ready = status?.phase === "ready";
+  byId("update-notice").hidden = !ready && !restarting;
+  if (!status) return;
+  const labels = {
+    checking: "updateChecking", current: "updateCurrent", downloading: "updateDownloading",
+    ready: "updateReady", installing: "updateInstalling", error: "updateError",
+  };
+  const label = labels[status.phase] ? t(labels[status.phase], status) : "";
+  const action = byId("settings-update-action");
+  action.textContent = t(ready || restarting ? "updateRestart" : "updateCheck");
+  action.disabled = restarting || status.phase === "checking" || status.phase === "downloading";
+  byId("settings-update-status").textContent = label;
+  byId("update-notice-message").textContent = ready || restarting ? label : "";
+  byId("update-notice-restart").disabled = restarting;
+}
 let refreshVersion = 0;
 let refreshing = false;
 let loadingMoreVersion = -1;
@@ -50,6 +88,35 @@ let previewOpen = false;
 let clearSavedKey = false;
 const visibleItems = new Map();
 const cardSizes = new ResizeObserver(scheduleCardLayout);
+const coverCandidates = new Set();
+let coverTimer;
+let hasCoverPriority = false;
+const coverVisibility = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting && entry.target.isConnected) coverCandidates.add(entry.target);
+    else coverCandidates.delete(entry.target);
+  }
+  scheduleVisibleCovers();
+}, { root: videoContent, rootMargin: "96px 0px" });
+
+function scheduleVisibleCovers() {
+  if (coverTimer) return;
+  coverTimer = setTimeout(() => {
+    coverTimer = undefined;
+    const ids = state.view === "library" && !document.hidden
+      ? [...coverCandidates].filter(card => card.isConnected).sort((a, b) => a.offsetTop - b.offsetTop)
+        .map(card => Number(card.dataset.id))
+      : [];
+    if (!ids.length && !hasCoverPriority) return;
+    hasCoverPriority = ids.length > 0;
+    api.prioritizeCovers?.(ids).catch(() => {});
+  }, 60);
+}
+
+function unobserveCover(card) {
+  coverVisibility.unobserve(card);
+  if (coverCandidates.delete(card)) scheduleVisibleCovers();
+}
 
 function node(name, className, text) {
   const element = document.createElement(name);
@@ -82,6 +149,44 @@ function notify(message) {
   toast.hidden = false;
   toast.textContent = message;
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3300);
+}
+
+function removalNotice({ count, token }) {
+  const toast = byId("removal-toast");
+  clearTimeout(removalToastTimer);
+  const undo = button(t("undo"), "undo-button", event => run(async () => {
+    const control = event.currentTarget;
+    control.disabled = true;
+    const restored = await api.undoRemove(token);
+    if (!toast.contains(control)) return;
+    clearTimeout(removalToastTimer);
+    toast.hidden = true;
+    notify(restored ? t("restoredVideos", { n: restored }) : t("undoUnavailable"));
+  }));
+  const message = node("span", "", t("removedVideos", { n: count }));
+  message.setAttribute("role", "status");
+  toast.replaceChildren(icon("check"), message, undo);
+  toast.hidden = false;
+  removalToastTimer = setTimeout(() => { toast.hidden = true; }, 12_000);
+}
+
+async function removeSelected() {
+  if (removing || !selectedIds.size) return;
+  removing = true;
+  try {
+    const ids = [...selectedIds];
+    const result = await api.remove(ids);
+    if (!result.count) return;
+    for (const id of ids) selectedIds.delete(id);
+    if (!selectedIds.size) clearSelection();
+    else {
+      state.selected = [...selectedIds].at(-1);
+      run(loadDetails);
+    }
+    removalNotice(result);
+  } finally {
+    removing = false;
+  }
 }
 
 async function run(action) {
@@ -131,7 +236,9 @@ function openPlayer(item) {
   stopPreview();
   previewOpen = true;
   run(async () => {
-    try { await api.openPreview(item.id); }
+    try {
+      if (await api.openPreview(item.id) === false) previewOpen = false;
+    }
     catch (error) { previewOpen = false; throw error; }
   });
 }
@@ -143,24 +250,27 @@ function closePlayer() {
 
 function preview(item) {
   const element = node("span", "preview");
-  if (item.cover) {
-    const image = node("img");
-    image.src = "tagger://thumb/" + item.id + "?v=" + item.updated_at;
-    image.alt = "";
-    image.loading = "lazy";
-    element.append(image);
-  } else {
-    element.append(icon("play"));
-  }
-  if (item.duration > 0) element.append(node("small", "", formatDuration(item.duration)));
+  element.append(icon("play"));
+  element.dataset.coverId = item.id;
+  element.dataset.mtime = item.mtime;
+  updatePreview(element, item);
   return element;
 }
 
+function updatePreview(element, item) {
+  showCover(element, item);
+  if (item.duration > 0) {
+    const label = element.querySelector("small") || element.appendChild(node("small"));
+    label.textContent = formatDuration(item.duration);
+  }
+}
+
 function waitingForModel(item) {
-  return item.state === "queued" && settings?.modelStatus?.state !== "ready";
+  return item.state === "queued" && !["ready", "paused"].includes(settings?.modelStatus?.state);
 }
 
 function stateLabel(item) {
+  if (item.state === "queued" && settings?.taggingPaused) return t("taggingPaused");
   if (waitingForModel(item)) return settings?.modelStatus?.label || t("waitingForSetup");
   return item.state === "done" ? "" : t(item.state);
 }
@@ -170,15 +280,17 @@ function badge(item) {
 }
 
 function showVideoSelection(element, selected) {
+  if (element.classList.contains("selected") === selected) return;
   element.classList.toggle("selected", selected);
   if (selected) element.setAttribute("aria-current", "true");
   else element.removeAttribute("aria-current");
 }
 
 function videoButton(item, className) {
-  const element = button("", className, () => {
-    if (state.selected === item.id && !details.hidden) return;
-    selectVideo(item.id, element);
+  const element = button("", className, event => {
+    if (!event.ctrlKey && !event.shiftKey && selectedIds.size === 1 && state.selected === item.id && !details.hidden) return;
+    selectVideo(item.id, element, event);
+    if (state.selected === null) { clearSelection(); return; }
     detailContent.replaceChildren();
     detailContent.scrollTop = 0;
     run(loadDetails);
@@ -235,32 +347,72 @@ function layoutCards() {
 
 function renderCards(items, append = false) {
   const previous = append ? new Map() : new Map(Array.from(grid.children, element => [Number(element.dataset.id), element]));
+  const previousItems = append ? null : new Map(visibleItems);
   const start = append ? grid.childElementCount : 0;
   if (!append) visibleItems.clear();
   for (const [index, item] of items.entries()) {
+    const oldItem = previousItems?.get(item.id);
+    // A cover event can reach the renderer before an older snapshot finishes.
+    if (!item.cover && oldItem?.cover && oldItem.updated_at >= item.updated_at && sameMedia(item, oldItem)) {
+      item.cover = oldItem.cover;
+      item.duration ??= oldItem.duration;
+      item.updated_at = oldItem.updated_at;
+    }
     visibleItems.set(item.id, item);
     const old = previous.get(item.id);
     previous.delete(item.id);
-    const stamp = item.updated_at + ":" + item.state + ":" + item.cover + ":" + stateLabel(item);
+    const stamp = cardStamp(item);
     const element = old?.dataset.stamp === stamp ? old : card(item);
     element.dataset.stamp = stamp;
-    showVideoSelection(element, state.selected === item.id);
+    showVideoSelection(element, selectedIds.has(item.id));
     const wasHovered = !!old && old !== element && hovered?.card === old;
     if (old && old !== element) {
       cardSizes.unobserve(old);
+      unobserveCover(old);
       old.remove();
     }
     const target = grid.children[start + index];
     if (target !== element) grid.insertBefore(element, target || null);
-    if (old !== element) cardSizes.observe(element);
+    if (old !== element) {
+      cardSizes.observe(element);
+      if (!item.cover) coverVisibility.observe(element);
+    }
     if (wasHovered) startPreview(item, element, element.querySelector(".preview"));
   }
   for (const element of previous.values()) {
     if (hovered?.card === element) stopPreview();
     cardSizes.unobserve(element);
+    unobserveCover(element);
     element.remove();
   }
   scheduleCardLayout();
+}
+
+function cardStamp(item) {
+  return item.updated_at + ":" + item.state + ":" + item.cover + ":" + stateLabel(item);
+}
+
+function sameMedia(a, b) {
+  return a.path === b.path && a.size === b.size && a.mtime === b.mtime;
+}
+
+function showUpdatedCover(cover) {
+  const item = visibleItems.get(cover.id);
+  if (item && sameMedia(item, cover)) {
+    item.cover = cover.cover;
+    item.duration ??= cover.duration;
+    item.updated_at = Math.max(item.updated_at, cover.updated_at);
+    const card = grid.querySelector('.card[data-id="' + item.id + '"]');
+    if (card) {
+      card.dataset.stamp = cardStamp(item);
+      updatePreview(card.querySelector(".preview"), item);
+      unobserveCover(card);
+    }
+  }
+  const surface = detailContent.querySelector(".preview");
+  if (surface?.dataset.coverId === String(cover.id) && surface.dataset.mtime === String(cover.mtime)) {
+    updatePreview(surface, cover);
+  }
 }
 
 function pendingScene(item) {
@@ -279,35 +431,24 @@ function pendingScene(item) {
 }
 
 function renderPending(pending) {
-  const wasHidden = pendingTasks.hidden;
   pendingTasks.hidden = !pending?.total;
-  if (!pending) return;
-  const samePage = pendingList.dataset.page === String(pending.page);
-  pendingList.dataset.page = pending.page;
-  state.pendingPage = pending.page;
-  byId("pending-count").textContent = t("taskCount", { n: pending.total });
-  byId("pending-pagination").hidden = pending.pages < 2;
-  byId("pending-page").textContent = (pending.page + 1) + " / " + pending.pages;
-  byId("pending-previous").disabled = !pending.page;
-  byId("pending-next").disabled = pending.page + 1 >= pending.pages;
-
-  const previous = new Map(Array.from(pendingList.children, element => [Number(element.dataset.id), element]));
-  const animate = settings.interfaceMotion;
-  const positions = new Map();
-  if (animate && samePage && !wasHidden && !pendingTasks.hidden) {
-    for (const element of previous.values()) {
-      positions.set(element, { offset: element.offsetLeft, left: element.getBoundingClientRect().left });
-    }
+  if (!pending?.total) {
+    pendingTrack.replaceChildren();
+    return;
   }
-  const active = (pending.counts.extracting || 0) + (pending.counts.analyzing || 0);
+  pendingTrack.style.width = pending.total * pendingStep - 6 + "px";
+  const paused = settings?.taggingPaused;
+  pendingTasks.dataset.paused = String(!!paused);
+  byId("pending-pause").textContent = t(paused ? "resumeTagging" : "pauseTagging");
+  byId("pending-count").textContent = t("taskCount", { n: pending.total });
+  const previous = new Map(Array.from(pendingTrack.children, element => [Number(element.dataset.id), element]));
   for (const [index, item] of pending.items.entries()) {
-    visibleItems.set(item.id, item);
     const element = previous.get(item.id) || videoButton(item, "pending-item");
     previous.delete(item.id);
     const queued = item.state === "queued";
     const waiting = waitingForModel(item);
     element.dataset.waitingModel = String(waiting);
-    const position = pending.offset + index + 1 - active;
+    const position = pending.offset + index + 1 - pending.active;
     if (element.dataset.state !== item.state) {
       element.dataset.state = item.state;
       const marker = node("span", "pending-position");
@@ -322,25 +463,31 @@ function renderPending(pending) {
     element.querySelector(".pending-name").textContent = item.name;
     element.querySelector(".pending-position").textContent = queued && !waiting ? String(position).padStart(2, "0") : "";
     element.style.setProperty("--step", index);
-    showVideoSelection(element, state.selected === item.id);
-    if (pendingList.children[index] !== element) pendingList.insertBefore(element, pendingList.children[index] || null);
+    element.style.left = (pending.offset + index) * pendingStep + "px";
+    updateSelection(element);
+    if (pendingTrack.children[index] !== element) pendingTrack.insertBefore(element, pendingTrack.children[index] || null);
   }
   for (const element of previous.values()) element.remove();
-  if (!samePage) pendingList.scrollLeft = 0;
-  if (!animate) return;
+}
 
-  for (const [index, element] of Array.from(pendingList.children).entries()) {
-    const old = positions.get(element);
-    if (!old) {
-      element.animate([{ opacity: 0, translate: "8px 0" }, { opacity: 1, translate: "0 0" }],
-        { duration: 260, delay: index * 27, easing: "ease-out", fill: "backwards" });
-    } else if (old.offset !== element.offsetLeft) {
-      for (const animation of element.getAnimations()) animation.cancel();
-      const distance = old.left - element.getBoundingClientRect().left;
-      element.animate([{ translate: distance + "px 0" }, { translate: "0 0" }],
-        { duration: 330, easing: "cubic-bezier(.22,.75,.3,1)" });
-    }
-  }
+function pendingViewport() {
+  return {
+    offset: Math.max(0, Math.floor(pendingList.scrollLeft / pendingStep) - 3),
+    limit: Math.ceil((pendingList.clientWidth || videoContent.clientWidth) / pendingStep) + 8,
+  };
+}
+
+function schedulePending() {
+  if (pendingFrame || pendingTasks.hidden) return;
+  pendingFrame = requestAnimationFrame(() => {
+    pendingFrame = 0;
+    if (state.view !== "library" || state.tag || !api.pendingWindow) return;
+    const revision = ++pendingRevision;
+    run(async () => {
+      const pending = await api.pendingWindow(pendingViewport());
+      if (revision === pendingRevision && state.view === "library" && !state.tag) renderPending(pending);
+    });
+  });
 }
 
 async function playExternal(id) {
@@ -414,6 +561,7 @@ function selectView(view, { tag = "", returnTag = "" } = {}) {
 function showView() {
   const browsingTags = state.view === "tags";
   videoContent.hidden = browsingTags;
+  scheduleVisibleCovers();
   tagContent.hidden = !browsingTags;
   search.value = browsingTags ? directory.query : videoQuery();
   search.placeholder = browsingTags ? t("searchTags") : t("searchVideos");
@@ -424,7 +572,7 @@ function showView() {
   byId("view-label").textContent = label;
   byId("page-title").textContent = state.tag;
   byId("page-title").hidden = !state.tag;
-  pendingTasks.hidden = browsingTags || !!state.tag || !pendingList.childElementCount;
+  pendingTasks.hidden = browsingTags || !!state.tag || !pendingTrack.childElementCount;
   byId("clear-tag").hidden = !state.tag;
   byId("back-to-tags").hidden = !state.returnTag;
 }
@@ -588,16 +736,31 @@ function renderEmptyState(id, { filtered = false, tags = false, total = 0 } = {}
   window.ClipDenEmpty.setMotion(root, emptyMotionEnabled());
 }
 
-function selectVideo(id, trigger) {
-  for (const selected of workspace.querySelectorAll(".card.selected, .pending-item.selected")) {
-    showVideoSelection(selected, false);
+function selectVideo(id, trigger, event) {
+  const siblings = event?.shiftKey ? (trigger?.matches(".pending-item") ? pendingTrack : grid).children : [];
+  const order = Array.from(siblings, entry => Number(entry.dataset.id));
+  const start = order.indexOf(selectionAnchor);
+  const end = order.indexOf(id);
+  if (event?.shiftKey && start >= 0 && end >= 0) {
+    if (!event.ctrlKey) selectedIds.clear();
+    for (const entry of order.slice(Math.min(start, end), Math.max(start, end) + 1)) selectedIds.add(entry);
+  } else {
+    if (!event?.ctrlKey || id === null) selectedIds.clear();
+    if (id !== null) {
+      if (event?.ctrlKey && selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+    }
+    selectionAnchor = id;
   }
-  state.selected = id;
+  state.selected = selectedIds.has(id) ? id : ([...selectedIds].at(-1) ?? null);
   selectedTrigger = trigger;
-  if (id === null) return;
-  for (const entry of workspace.querySelectorAll('[data-id="' + id + '"]')) {
-    showVideoSelection(entry, true);
+  for (const entry of workspace.querySelectorAll(".card, .pending-item")) {
+    updateSelection(entry);
   }
+}
+
+function updateSelection(entry) {
+  showVideoSelection(entry, selectedIds.has(Number(entry.dataset.id)));
 }
 
 function clearSelection() {
@@ -614,10 +777,16 @@ function dismissDetails() {
   if (restoreFocus) trigger?.focus({ preventScroll: true });
 }
 
-async function loadDetails() {
+async function loadDetails(knownItem) {
   const current = ++detailVersion;
   if (state.selected === null) return;
-  const item = await api.details(state.selected);
+  if (selectedIds.size > 1) {
+    detailContent.replaceChildren(node("h2", "", t("selectedVideos", { n: selectedIds.size })),
+      button(t("remove"), "secondary", () => run(removeSelected), "trash"));
+    details.hidden = false;
+    return;
+  }
+  const item = knownItem?.id === state.selected ? knownItem : await api.details(state.selected);
   if (current !== detailVersion) return;
   if (!item) { clearSelection(); return; }
   const opening = details.hidden;
@@ -630,11 +799,14 @@ async function loadDetails() {
     actions.append(button(t("setUpVision"), "primary", () => run(showSettings), "brain"));
   }
   if (item.available) {
+    if (relinkStatus?.id === item.id) relinkStatus = undefined;
     actions.append(button(t("revealFile"), "secondary", () => run(async () => {
       try { await api.reveal(item.id); } finally { await loadDetails(); }
     }), "folder"));
   } else {
-    detailContent.append(node("p", "warning", t("missingFileHint")));
+    const warning = node("p", "warning", relinkStatus?.id === item.id ? relinkStatus.label : t("missingFileHint"));
+    warning.id = "missing-source-status";
+    detailContent.append(warning);
     if (!active) {
       const trigger = button(t("relink"), "primary", () => {
         stopPreview();
@@ -669,12 +841,8 @@ async function loadDetails() {
     if (item.available && ["failed", "canceled", "interrupted"].includes(item.state)) {
       actions.append(button(t("retry"), "secondary", () => run(() => api.retry(item.id)), "retry"));
     }
-    actions.append(button(t("remove"), "secondary", () => run(async () => {
-      await api.remove(item.id);
-      if (state.selected === item.id) clearSelection();
-      notify(t("removed"));
-    }), "trash"));
   }
+  actions.append(button(t("remove"), "secondary", () => run(removeSelected), "trash"));
   detailContent.append(actions);
   if (item.analysis) {
     detailContent.append(node("h3", "", t("aiSummary")), node("p", "description", item.analysis.summary), node("h3", "", t("tags")));
@@ -691,7 +859,7 @@ async function loadDetails() {
 function showNotice() {
   const status = settings?.modelStatus;
   const tagHero = state.view === "tags" && tagSnapshot && !tagSnapshot.tags.length && !directory.query.trim();
-  byId("model-notice").hidden = !status || status.state === "ready" || libraryCount === 0 || tagHero;
+  byId("model-notice").hidden = !status || ["ready", "paused"].includes(status.state) || libraryCount === 0 || tagHero;
   byId("model-notice-title").textContent = status?.state === "downloading" ? t("noticeDownloading")
     : status?.state === "unavailable" ? t("noticeUnavailable") : status?.state === "checking" ? t("noticeChecking") : t("noticeSetup");
   byId("model-notice-message").textContent = status?.state === "unconfigured"
@@ -719,25 +887,22 @@ function applyMotionSetting(enabled) {
   document.documentElement.classList.toggle("motion-off", !enabled);
   document.documentElement.classList.toggle("motion-on", emptyMotionEnabled());
   window.ClipDenEmpty.setMotion(document, emptyMotionEnabled());
-  if (!enabled) {
-    for (const element of pendingList.children) {
-      for (const animation of element.getAnimations()) animation.cancel();
-    }
-  }
 }
 
 async function refresh() {
   const current = ++refreshVersion;
+  const pendingCurrent = ++pendingRevision;
   refreshing = true;
   const browsingTags = state.view === "tags";
   const options = browsingTags ? { tagDirectory: true } : {
-    query: videoQuery(), tag: state.tag, batches: videoBatches, pendingPage: state.tag ? undefined : state.pendingPage,
+    query: videoQuery(), tag: state.tag, batches: videoBatches, pending: state.tag ? undefined : pendingViewport(),
   };
   const [view, config] = await Promise.all([api.snapshot(options), api.settings()]).finally(() => {
     if (current === refreshVersion) refreshing = false;
   });
   if (current !== refreshVersion) return;
   settings = config;
+  if (!updateState) renderUpdate(config.updateStatus);
   libraryCount = view.counts.total;
   applyMotionSetting(settings.interfaceMotion);
   showNotice();
@@ -753,8 +918,8 @@ async function refresh() {
   const filtered = !!(videoQuery().trim() || state.tag);
   if (!view.total) renderEmptyState("empty", { filtered, total: libraryCount });
   renderCards(view.items);
-  renderPending(view.pending);
-  if (state.selected !== null && !visibleItems.has(state.selected)) clearSelection();
+  if (pendingCurrent === pendingRevision) renderPending(view.pending);
+  else schedulePending();
   await loadDetails();
 }
 
@@ -801,7 +966,6 @@ function showModelSource() {
   byId("cloud-key-actions").hidden = local;
   byId("use-local-model").hidden = !local;
   if (local) {
-    renderLocalModels();
     refreshLocalInventory();
   }
 }
@@ -822,6 +986,7 @@ function showTaggingPreferences(preferences) {
 
 function renderLanguage(language) {
   localizeDocument(language);
+  renderUpdate();
   importer.render();
   showView();
   updateDetailSlider();
@@ -879,6 +1044,7 @@ async function showSettings() {
   const config = await api.settings();
   if (libraryDialogOpen()) return;
   settings = config;
+  if (!updateState) renderUpdate(config.updateStatus);
   if (!savingTagging) {
     savedTagging = tagging.normalize(settings.tagging);
     showTaggingPreferences(savedTagging);
@@ -909,6 +1075,7 @@ async function showSettings() {
 let updatingSettings = false;
 let downloadingModel = false;
 let localInventory;
+let checkingLocalInventory = false;
 let inventoryRequest = 0;
 let lastLocalModel;
 let localDownloadStatus;
@@ -938,19 +1105,24 @@ function renderLocalModels() {
   if (!select.value) select.selectedIndex = 0;
   lastLocalModel = select.value;
   const installed = localInventory?.installed.includes(lastLocalModel);
-  const active = installed && settings.modelStatus?.state === "ready" && settings.modelSource === "local" && settings.vision?.model === lastLocalModel;
+  const active = installed && settings.modelSource === "local" && settings.vision?.model === lastLocalModel;
+  const checking = checkingLocalInventory && !installed;
   const action = byId("use-local-model");
-  action.querySelector("span").textContent = active ? t("activeModel") : installed ? t("enableModel") : t("downloadAndEnable");
+  action.querySelector("span").textContent = checking ? t("checkingOllama")
+    : active ? t("activeModel") : installed ? t("enableModel") : t("downloadAndEnable");
   action.querySelector("use").setAttribute("href", installed ? "#i-check" : "#i-download");
-  action.disabled = active || updatingSettings;
+  action.disabled = checking || active || updatingSettings;
 }
 
 async function refreshLocalInventory() {
   const request = ++inventoryRequest;
-  const inventory = await api.localModelInventory().catch(() => null);
-  if (request !== inventoryRequest || !dialog.open || byId("model-source").value !== "local") return;
-  localInventory = inventory;
+  checkingLocalInventory = true;
   renderLocalModels();
+  const inventory = await api.localModelInventory().catch(() => null);
+  if (request !== inventoryRequest) return;
+  checkingLocalInventory = false;
+  localInventory = inventory;
+  if (dialog.open && byId("model-source").value === "local") renderLocalModels();
 }
 
 function formatBytes(bytes) {
@@ -1043,7 +1215,8 @@ byId("close-details").addEventListener("click", dismissDetails);
 document.addEventListener("click", event => {
   if (relinkDialog.open || relinkDialog.contains(event.target)) return;
   // Opening the panel can move the card before the second click of a double-click.
-  if (event.detail === 2 && lastCardClick !== undefined && lastCardClick === state.selected) {
+  if (!event.ctrlKey && !event.shiftKey && selectedIds.size === 1 && event.detail === 2 &&
+      lastCardClick !== undefined && lastCardClick === state.selected) {
     event.stopPropagation();
     playExternal(lastCardClick);
     lastCardClick = undefined;
@@ -1052,10 +1225,16 @@ document.addEventListener("click", event => {
   const video = event.target.closest(".card, .pending-item");
   lastCardClick = event.detail === 1 && video?.matches(".card") ? Number(video.dataset.id) : undefined;
   if (state.selected !== null && !video &&
-      !event.target.closest("#details, #settings-dialog, #app-menu, #app-menu-trigger, #model-settings-trigger")) clearSelection();
+      !event.target.closest("#details, #settings-dialog, #app-menu, #app-menu-trigger, #model-settings-trigger, #removal-toast, #pending-tasks")) clearSelection();
 }, true);
 document.addEventListener("keydown", event => {
   if (relinkDialog.open || importer.open()) return;
+  if (event.key === "Delete" && !dialog.open && !previewOpen && state.view === "library" && selectedIds.size &&
+      !event.isComposing && !event.target.closest?.("input, textarea, select, [contenteditable]")) {
+    event.preventDefault();
+    if (!event.repeat) run(removeSelected);
+    return;
+  }
   if (dialog.open && event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey && event.code === "KeyL") {
     event.preventDefault();
     if (!event.repeat) run(openDiagnosticLogs);
@@ -1086,13 +1265,42 @@ document.addEventListener("keydown", event => {
 }, true);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopPreview();
+  scheduleVisibleCovers();
 });
 viewSwitch.addEventListener("click", () => selectView(state.view === "tags" ? "library" : "tags"));
 byId("back-to-tags").addEventListener("click", () => selectView("tags"));
 byId("clear-tag").addEventListener("click", () => selectView("library"));
 videoContent.addEventListener("scroll", maybeLoadMore, { passive: true });
-byId("pending-previous").addEventListener("click", () => { state.pendingPage = Math.max(0, state.pendingPage - 1); run(refresh); });
-byId("pending-next").addEventListener("click", () => { state.pendingPage++; run(refresh); });
+pendingList.addEventListener("scroll", schedulePending, { passive: true });
+new ResizeObserver(schedulePending).observe(pendingList);
+byId("pending-pause").addEventListener("click", () => run(() => api.pauseTagging(!settings?.taggingPaused)));
+pendingList.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || event.pointerType !== "mouse" || !event.target.closest("#pending-track")) return;
+  pendingDrag = { id: event.pointerId, x: event.clientX, left: pendingList.scrollLeft };
+});
+pendingList.addEventListener("pointermove", event => {
+  if (pendingDrag?.id !== event.pointerId) return;
+  if (!event.buttons) { endPendingDrag(); return; }
+  const distance = event.clientX - pendingDrag.x;
+  if (!suppressPendingClick && Math.abs(distance) < 5) return;
+  if (!suppressPendingClick) {
+    suppressPendingClick = true;
+    pendingList.setPointerCapture(event.pointerId);
+    pendingList.classList.add("dragging-queue");
+  }
+  pendingList.scrollLeft = pendingDrag.left - distance;
+});
+function endPendingDrag() {
+  pendingDrag = undefined;
+  pendingList.classList.remove("dragging-queue");
+  if (suppressPendingClick) setTimeout(() => { suppressPendingClick = false; }, 0);
+}
+pendingList.addEventListener("pointerup", endPendingDrag);
+pendingList.addEventListener("pointercancel", endPendingDrag);
+pendingList.addEventListener("lostpointercapture", endPendingDrag);
+pendingList.addEventListener("click", event => {
+  if (suppressPendingClick) { event.preventDefault(); event.stopPropagation(); }
+}, true);
 search.addEventListener("input", () => {
   if (state.view === "tags") {
     directory.query = search.value;
@@ -1101,6 +1309,7 @@ search.addEventListener("input", () => {
     return;
   }
   clearTimeout(searchTimer);
+  clearSelection();
   if (state.tag) state.tagVideoQuery = search.value;
   else state.query = search.value;
   refreshVersion++;
@@ -1110,6 +1319,11 @@ search.addEventListener("input", () => {
     run(refresh);
   }, 110);
 });
+byId("update-notice-restart").addEventListener("click", () => run(api.installUpdate));
+byId("settings-update-action").addEventListener("click", () => {
+  run(updateState?.phase === "ready" ? api.installUpdate : api.checkUpdates);
+});
+api.onUpdateStatus(renderUpdate);
 byId("close-settings").addEventListener("click", () => { if (!updatingSettings) dialog.close(); });
 dialog.addEventListener("cancel", event => { if (updatingSettings) event.preventDefault(); });
 dialog.addEventListener("close", () => { byId("model-key").value = ""; });
@@ -1190,11 +1404,13 @@ byId("gesture-toggle").addEventListener("change", async event => {
 });
 byId("user-feedback").addEventListener("click", () => run(() => api.openFeedback()));
 api.onChange(() => run(refresh));
-api.onDrawerRelink(id => run(async () => {
+api.onCoverChange?.(showUpdatedCover);
+api.onShowRelink?.(id => run(async () => {
   const item = await api.details(id);
   if (item && !item.available && !relinkDialog.open) {
     stopPreview();
     openRelink(item);
+    if (state.selected === id) await loadDetails(item);
   }
 }));
 api.onPreviewClosed(() => { previewOpen = false; });

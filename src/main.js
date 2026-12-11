@@ -1,9 +1,10 @@
 "use strict";
 
 const fs = require("node:fs");
+const { randomUUID } = require("node:crypto");
 const path = require("node:path");
 const {
-  app, BrowserWindow, Menu, Tray, dialog, globalShortcut, ipcMain, nativeImage, net, protocol,
+  app, BrowserWindow, Menu, Notification, Tray, dialog, globalShortcut, ipcMain, nativeImage, net, protocol,
   safeStorage, screen, session, shell,
 } = require("electron");
 const { Library, ACTIVE, fileAvailable } = require("./library");
@@ -33,7 +34,9 @@ const bounds = { width: 320, height: 220 };
 const drawerEnabledSetting = "assetDrawerEnabled";
 
 const oldProfile = path.join(app.getPath("appData"), "AI Video Tagger Desktop");
-const profile = !app.isPackaged && process.env.VIDEO_TAGGER_PROFILE
+// A renamed Electron runtime can report isPackaged while loading source through its default app.
+const packaged = app.isPackaged && !process.defaultApp;
+const profile = !packaged && process.env.VIDEO_TAGGER_PROFILE
   ? path.resolve(process.env.VIDEO_TAGGER_PROFILE) : oldProfile;
 app.setName("ClipDen");
 if (process.platform === "win32") app.setAppUserModelId("com.aivideotagger.desktop");
@@ -56,8 +59,14 @@ let boxHovered = false;
 let hideTimer;
 let quitting = false;
 let shutdownReady = false;
+let shutdownTask;
+let updates;
+let startUpdateTimer, updateTimer, updateNotification;
+let installUpdateOnQuit = false;
 let localDownload;
 let relinkSearch;
+let undoRemoval;
+let undoTimer;
 let folderImport;
 let pickingFolder = false;
 
@@ -71,10 +80,15 @@ function changed() {
   send(mainWindow, "tagger:changed");
   if (assetDrawer?.isVisible()) send(assetDrawer, "tagger:changed");
 }
+
+function coverChanged(item) {
+  send(mainWindow, "tagger:cover-changed", item);
+  if (assetDrawer?.isVisible()) send(assetDrawer, "tagger:cover-changed", item);
+}
 const gestureError = () => gestureFailed ? t("gestureFailed") : "";
 const modelStatus = () => visionStatus({
   configured: !!model.publicSettings(), ready: queue.modelReady,
-  error: queue.configError, downloading: !!localDownload,
+  error: queue.configError, downloading: !!localDownload, paused: queue.paused,
 });
 
 function newWindow(options) {
@@ -92,6 +106,32 @@ function showMain() {
   if (mainWindow?.isMinimized()) mainWindow.restore();
   mainWindow?.show();
   mainWindow?.focus();
+}
+
+function startUpdates() {
+  if (!packaged || process.platform !== "win32" || process.arch !== "x64" ||
+      !fs.existsSync(path.join(process.resourcesPath, "clipden-nsis"))) return;
+  try {
+    const { createWindowsUpdate } = require("./windows-update");
+    updates = createWindowsUpdate({
+      request: (url, options) => net.fetch(url, options),
+      onStatus: status => {
+        send(mainWindow, "tagger:update-status", status);
+        if (status.phase !== "ready" || mainWindow.isFocused() || !Notification.isSupported()) return;
+        try {
+          updateNotification = new Notification({ title: "ClipDen", body: t("updateReady", status), icon });
+          updateNotification.on("click", showMain);
+          updateNotification.show();
+        } catch (error) {
+          console.warn("ClipDen update notification:", error.message);
+        }
+      },
+    });
+    startUpdateTimer = setTimeout(() => updates.check(), 15000);
+    updateTimer = setInterval(() => updates.check(), 4 * 60 * 60 * 1000);
+  } catch (error) {
+    console.warn("ClipDen update initialization:", error.message);
+  }
 }
 
 async function showAssetDrawer() {
@@ -254,11 +294,12 @@ async function enqueue(inputs, session = null) {
       queue.kick();
     }
     const status = modelStatus();
-    if (session !== null && status.state !== "ready" && (stats.added || stats.duplicate || stats.busy)) {
+    const waitingForModel = !["ready", "paused"].includes(status.state);
+    if (session !== null && waitingForModel && (stats.added || stats.duplicate || stats.busy)) {
       showMain();
       send(mainWindow, "tagger:model-setup-needed");
     }
-    return { ...stats, waitingForModel: status.state !== "ready", modelStatus: status };
+    return { ...stats, waitingForModel, modelStatus: status };
   } finally {
     if (session !== null && session === boxSession && boxMode === "receipt") {
       hideTimer = setTimeout(hideBox, 1480);
@@ -285,31 +326,39 @@ function stopRelinkSearch() {
   relinkSearch = undefined;
 }
 
-async function searchRelink(id, query, requestId) {
-  if (!Number.isSafeInteger(requestId) || requestId < 1 || typeof query !== "string" || query.length > 255) {
+function showRelink(item) {
+  if (ACTIVE.includes(item.state)) throw new Error(t("drawerRelinkBusy"));
+  if (videoPreview?.window()?.isVisible()) videoPreview.close();
+  assetDrawer?.hide();
+  showMain();
+  send(mainWindow, "tagger:show-relink", item.id);
+  return false;
+}
+
+async function searchRelink(id, requestId, fullSearch) {
+  if (!Number.isSafeInteger(requestId) || requestId < 1) {
     throw new Error(t("actionUnavailable"));
   }
   stopRelinkSearch();
-  const empty = { candidates: [], truncated: false };
+  const empty = { candidates: [], limited: false };
   const item = library.get(id);
   if (!item || ACTIVE.includes(item.state)) throw new Error(t("actionUnavailable"));
-  if (!query.trim()) return empty;
   const controller = new AbortController();
   relinkSearch = { id, requestId, controller };
-  const snapshot = ({ candidates, limited }) => ({ candidates, truncated: limited });
   try {
     // A missing file may live on a disconnected share. Searching local drives
     // can start immediately. Library.relink checks the old path before writing.
-    const result = await searchRelinkCandidates(item, query.trim(), {
+    const result = await searchRelinkCandidates(item, {
       signal: controller.signal,
+      timeLimitMs: fullSearch === true ? 0 : 3000,
       priorityDirectories: library.recentDirectories(),
       onUpdate: result => {
         if (!controller.signal.aborted) {
-          send(mainWindow, "tagger:relink-results", { id, requestId, ...snapshot(result) });
+          send(mainWindow, "tagger:relink-results", { id, requestId, ...result });
         }
       },
     });
-    return controller.signal.aborted ? empty : snapshot(result);
+    return controller.signal.aborted ? empty : result;
   } catch (error) {
     if (controller.signal.aborted) return empty;
     throw error;
@@ -319,6 +368,16 @@ async function searchRelink(id, query, requestId) {
 }
 
 function registerActions() {
+  const pendingWindow = input => {
+    const offset = Number.isSafeInteger(input?.offset) ? Math.max(0, input.offset) : 0;
+    const limit = Number.isSafeInteger(input?.limit) ? Math.min(256, Math.max(1, input.limit)) : 24;
+    return library.pendingRange(offset, limit);
+  };
+  handle("pending-window", pendingWindow);
+  handle("visible-covers", ids => {
+    if (!Array.isArray(ids)) return;
+    covers.prioritize([...new Set(ids.slice(0, 256).filter(id => Number.isSafeInteger(id) && id > 0))]);
+  });
   const importOptions = input => ({ includeSubfolders: input?.includeSubfolders !== false,
     excluded: Array.isArray(input?.excluded) ? input.excluded.filter(name => typeof name === "string") : [] });
   handle("snapshot", options => {
@@ -330,9 +389,7 @@ function registerActions() {
       batches: Number.isSafeInteger(options?.batches) && options.batches > 0 ? options.batches : 1,
       queue: options?.queue === true,
     });
-    if (Number.isSafeInteger(options?.pendingPage) && options.pendingPage >= 0) {
-      view.pending = library.list({ pending: true, page: options.pendingPage });
-    }
+    if (options?.pending) view.pending = pendingWindow(options.pending);
     return view;
   });
   handle("details", async id => {
@@ -351,8 +408,8 @@ function registerActions() {
     const result = library.list({ query: query.trim().slice(0, 200), batches });
     return {
       pages: result.pages,
-      items: result.items.map(({ id, name, mtime, cover, analysis }) => ({
-        id, name, mtime, cover, tags: Array.isArray(analysis?.tags) ? analysis.tags.slice(0, 2) : [],
+      items: result.items.map(({ id, name, mtime, cover, updated_at, analysis }) => ({
+        id, name, mtime, cover, updated_at, tags: Array.isArray(analysis?.tags) ? analysis.tags.slice(0, 2) : [],
       })),
     };
   }, drawerOnly);
@@ -380,10 +437,7 @@ function registerActions() {
   handle("drawer-relink", id => {
     const item = drawerItem(id);
     if (!item) throw new Error(t("videoMissing"));
-    if (ACTIVE.includes(item.state)) throw new Error(t("drawerRelinkBusy"));
-    assetDrawer.hide();
-    showMain();
-    send(mainWindow, "tagger:drawer-relink", id);
+    return showRelink(item);
   }, drawerOnly);
   ipcMain.on("tagger:box-ready", (event, session) => {
     if (quitting || boxMode !== "preparing" || session !== boxSession ||
@@ -414,11 +468,21 @@ function registerActions() {
   handle("preview-folder-import", (id, input) => folderImport.preview(id, importOptions(input)));
   handle("commit-folder-import", (id, input) => folderImport.import(id, importOptions(input)));
   handle("dismiss-folder-import", id => folderImport.dismiss(id));
+  handle("check-updates", () => updates?.check());
+  handle("install-update", () => {
+    if (folderImport.status()?.phase === "committing") throw new Error(t("updateImportBusy"));
+    if (!updates?.prepareInstall()) return;
+    installUpdateOnQuit = true;
+    quitting = true;
+    setImmediate(() => app.quit());
+  });
   handle("settings", () => ({
     appVersion: app.getVersion(),
+    updateStatus: updates?.status(),
     ...drawerPreferences(),
     vision: model.publicSettings(),
     modelStatus: modelStatus(),
+    taggingPaused: queue.paused,
     modelSource: model.source(),
     cloudVision: model.cloudSettings(),
     cloudProfiles: model.cloudProfiles(),
@@ -458,7 +522,13 @@ function registerActions() {
     if (url) return shell.openExternal(url);
   });
   handle("local-model-inventory", async () => {
-    const runtime = await ollama.inspect(library.setting("localOllamaManaged", false));
+    const managed = library.setting("localOllamaManaged", false);
+    // A paused queue never starts Ollama. Read the saved model store on demand
+    // through /api/tags, which does not load a model or start any analysis.
+    const configuredLocal = model.source() === "local" && !!model.publicSettings();
+    const runtime = managed || configuredLocal
+      ? await ollama.prepare({ managed, reuseInstalled: managed })
+      : await ollama.inspect(false);
     return runtime ? { version: runtime.version, installed: await listLocalModels(runtime.address) } : { installed: [] };
   });
   handle("test-local-network", async id => {
@@ -556,11 +626,30 @@ function registerActions() {
   handle("retry", async id => {
     if (await library.retry(id)) { changed(); covers.kick(); queue.kick(); }
   });
-  handle("remove", id => {
-    if (library.remove(id)) {
-      if (relinkSearch?.id === id) stopRelinkSearch();
-      changed();
-    } else throw new Error(t("cancelBeforeRemove"));
+  handle("pause-tagging", paused => queue.setPaused(paused === true));
+  handle("remove", async input => {
+    const ids = [...new Set((Array.isArray(input) ? input : [input]).filter(id => Number.isSafeInteger(id) && id > 0))];
+    if (!ids.length) return { count: 0 };
+    const count = await queue.removeVideos(ids);
+    if (!count) return { count };
+    if (relinkSearch && ids.includes(relinkSearch.id)) stopRelinkSearch();
+    clearTimeout(undoTimer);
+    undoRemoval = randomUUID();
+    undoTimer = setTimeout(() => {
+      undoRemoval = undefined;
+      library.discardRemoval();
+    }, 15_000);
+    undoTimer.unref();
+    changed();
+    return { count, token: undoRemoval };
+  });
+  handle("undo-remove", token => {
+    if (!undoRemoval || token !== undoRemoval) return 0;
+    const count = library.undoRemoval();
+    clearTimeout(undoTimer);
+    undoRemoval = undefined;
+    if (count) { changed(); covers.kick(); queue.kick(); }
+    return count;
   });
   handle("search-relink", searchRelink);
   handle("cancel-relink-search", requestId => {
@@ -583,12 +672,17 @@ function registerActions() {
     const file = typeof requestedPath === "string"
       ? (await library.locations(item)).find(source => source.path === requestedPath && source.available)?.path
       : (await library.resolveSource(item))?.path;
-    if (!file || !await fileAvailable(file)) throw new Error(t("relinkMissing"));
+    if (!file || !await fileAvailable(file)) {
+      if (typeof requestedPath !== "string") return showRelink(item);
+      throw new Error(t("relinkMissing"));
+    }
     shell.showItemInFolder(file);
   });
   const play = async id => {
-    const item = await library.resolveSource(library.get(id));
-    if (!item || !await fileAvailable(item.path)) throw new Error(t("relinkMissing"));
+    const original = library.get(id);
+    if (!original) throw new Error(t("videoMissing"));
+    const item = await library.resolveSource(original);
+    if (!item || !await fileAvailable(item.path)) return showRelink(original);
     const error = await shell.openPath(item.path);
     if (error) throw new Error(t("externalPlayerFailed"));
   };
@@ -597,8 +691,9 @@ function registerActions() {
     const original = library.get(id);
     if (!original) throw new Error(t("videoMissing"));
     const item = await library.resolveSource(original);
-    if (!item) throw new Error(t("relinkMissing"));
+    if (!item || !await fileAvailable(item.path)) return showRelink(original);
     await videoPreview.open(item);
+    return true;
   });
   handle("preview-close", () => videoPreview.close(), [() => mainWindow, () => videoPreview.window()]);
   handle("preview-play", play, [() => videoPreview.window()]);
@@ -625,8 +720,12 @@ async function initialize() {
     const runtime = await ollama.prepare({ signal, managed, reuseInstalled: managed });
     return runtime.address;
   });
-  const tools = mediaTools(app.isPackaged, process.resourcesPath);
-  covers = new Covers(library, tools, temporary, changed);
+  const tools = mediaTools(packaged, process.resourcesPath);
+  const systemThumbnail = process.platform === "win32" ? async file => {
+    const image = await nativeImage.createThumbnailFromPath(file, { width: 384, height: 384 });
+    return image.isEmpty() ? null : image.toJPEG(86);
+  } : null;
+  covers = new Covers(library, tools, temporary, coverChanged, systemThumbnail);
   folderImport = new FolderImport(library, status => send(mainWindow, "tagger:folder-import-status", status), () => {
     changed();
     covers.kick();
@@ -671,6 +770,7 @@ async function initialize() {
   box.on("close", event => {
     if (!quitting) { event.preventDefault(); hideBox(); }
   });
+  startUpdates();
   registerActions();
   await Promise.all([
     mainWindow.loadFile(path.join(ui, "library.html"), { query: { lang: language } }),
@@ -706,16 +806,35 @@ if (!primaryInstance) {
   app.on("before-quit", event => {
     quitting = true;
     stopRelinkSearch();
+    clearTimeout(undoTimer);
     stopDrawerShortcut();
     if (shutdownReady || !queue) return;
     event.preventDefault();
+    if (shutdownTask) return;
     localDownload?.controller.abort();
     stopWatching?.();
     clearTimeout(hideTimer);
+    clearTimeout(startUpdateTimer);
+    clearInterval(updateTimer);
+    updateNotification?.close();
     videoPreview?.destroy();
     playback.stop();
-    Promise.allSettled([queue.stop(), covers.stop(), folderImport.stop(), localDownload?.task, ollama.stop()]).finally(() => {
+    shutdownTask = Promise.allSettled([
+      queue.stop(), covers.stop(), folderImport.stop(), localDownload?.task, ollama.stop(), updates?.stop(),
+    ]).then(async () => {
       library.close();
+      if (installUpdateOnQuit) {
+        try {
+          await updates.verifyInstaller();
+          shutdownReady = true;
+          updates.install();
+          return;
+        } catch (error) {
+          console.warn("ClipDen update install:", error.message);
+          dialog.showErrorBox("ClipDen", t("updateVerificationFailed"));
+          app.relaunch();
+        }
+      }
       shutdownReady = true;
       app.quit();
     });

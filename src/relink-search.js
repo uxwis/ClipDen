@@ -7,6 +7,7 @@ const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { VIDEO_EXTENSIONS } = require("./media");
 const { searchEverythingIndex } = require("./everything-search");
+const { runAbortable } = require("./analysis");
 
 const run = promisify(execFile);
 const extensions = new Set(VIDEO_EXTENSIONS.map(ext => "." + ext));
@@ -47,8 +48,8 @@ const windowsSearchScript = [
 
 async function searchWindowsIndex(query, signal) {
   if (process.platform !== "win32") return [];
-  // The broad index prefilter only uses letters/numbers. The full literal query,
-  // including punctuation and whitespace-separated terms, is checked in JavaScript.
+  // The broad index prefilter only uses letters and numbers. JavaScript ranks
+  // the actual filenames and checks the on-disk sizes.
   const words = [...new Set(query.match(/[\p{L}\p{N}]+/gu) || [])];
   if (!words.length) return [];
   const terms = words.sort((a, b) => b.length - a.length).slice(0, 8)
@@ -71,7 +72,7 @@ function withinRoots(file, roots) {
   });
 }
 
-async function readDirectory(directories, startingPoints, { signal, matches, consider }) {
+async function readDirectory(directories, startingPoints, { signal, consider }) {
   signal?.throwIfAborted();
   const directory = directories.pop();
   let entries;
@@ -88,7 +89,7 @@ async function readDirectory(directories, startingPoints, { signal, matches, con
         if (/^(\$recycle\.bin|system volume information)$/i.test(entry.name)) continue;
         const child = path.join(directory, entry.name);
         if (!startingPoints.has(pathKey(child))) directories.push(child);
-      } else if (entry.isFile() && matches(entry.name)) {
+      } else if (entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase())) {
         await consider(path.join(directory, entry.name));
       }
     }
@@ -99,26 +100,23 @@ async function readDirectory(directories, startingPoints, { signal, matches, con
   }
 }
 
-async function searchRelinkCandidates(item, query, {
-  signal, onUpdate, priorityDirectories = [], roots = localRoots(item), indexSearch = searchWindowsIndex,
-  everythingSearch = searchEverythingIndex,
+async function searchRelinkCandidates(item, {
+  signal: request, onUpdate, priorityDirectories = [], roots = localRoots(item), indexSearch = searchWindowsIndex,
+  everythingSearch = searchEverythingIndex, timeLimitMs = 0,
 } = {}) {
+  const deadline = timeLimitMs ? AbortSignal.timeout(timeLimitMs) : null;
+  const signal = request && deadline ? AbortSignal.any([request, deadline]) : request || deadline || undefined;
   signal?.throwIfAborted();
-  const search = normalize(query.trim());
-  const terms = search.split(/\s+/u);
-  if (!search || !roots.length) return { candidates: [], limited: false };
+  if (!roots.length) return { candidates: [], limited: false };
   const original = pathKey(item.path);
   const originalName = normalize(item.name);
-  const matches = name => {
-    if (!extensions.has(path.extname(name).toLowerCase())) return false;
-    const normalized = normalize(name);
-    return terms.every(term => normalized.includes(term));
-  };
+  const stem = path.parse(originalName).name;
+  const terms = stem.split(/\s+/u).filter(Boolean);
   const rank = candidate => {
     const name = normalize(candidate.name);
-    const stem = path.parse(name).name;
-    return Number(candidate.size === item.size) * 8 + Number(name === originalName) * 4
-      + Number(stem === search || name === search) * 2 + Number(name.startsWith(search));
+    if (name === originalName) return 3;
+    if (path.parse(name).name === stem) return 2;
+    return Number(terms.length > 0 && terms.every(term => name.includes(term)));
   };
   const compare = (a, b) => rank(b) - rank(a) || a.path.localeCompare(b.path);
   const candidates = [];
@@ -133,24 +131,24 @@ async function searchRelinkCandidates(item, query, {
       lastUpdate = Date.now();
       if (!signal?.aborted) onUpdate(snapshot());
     };
-    const delay = lastUpdate + 100 - Date.now();
+    const delay = lastUpdate + 160 - Date.now();
     if (delay > 0) timer = setTimeout(emit, delay);
     else emit();
   }
 
   async function consider(file) {
     signal?.throwIfAborted();
-    const name = path.basename(file);
-    if (!path.isAbsolute(file) || !matches(name) || !withinRoots(file, roots)) return;
+    if (!path.isAbsolute(file) || !extensions.has(path.extname(file).toLowerCase()) || !withinRoots(file, roots)) return;
+    if (pathKey(file) === original) return;
+    const stat = await fs.stat(file).catch(() => null);
+    if (!stat?.isFile() || stat.size !== item.size) return;
     // An index may know both a junction alias and its target. Use the actual
     // location for scope checking, de-duplication, display and the subsequent relink.
     const canonical = await fs.realpath(file).catch(() => null);
-    if (!canonical || !withinRoots(canonical, roots) || !matches(path.basename(canonical))) return;
-    const key = pathKey(canonical);
-    if (key === original) return;
-    const stat = await fs.lstat(canonical).catch(() => null);
     signal?.throwIfAborted();
-    if (!stat?.isFile() || candidates.some(row => pathKey(row.path) === key)) return;
+    if (!canonical || !withinRoots(canonical, roots) || !extensions.has(path.extname(canonical).toLowerCase())) return;
+    const key = pathKey(canonical);
+    if (key === original || candidates.some(row => pathKey(row.path) === key)) return;
     const candidate = { path: canonical, name: path.basename(canonical), size: stat.size, mtime: stat.mtimeMs };
     if (candidates.length === MAX_RESULTS) {
       const firstOverflow = !limited;
@@ -181,22 +179,25 @@ async function searchRelinkCandidates(item, query, {
   async function traverse() {
     while (pending.length) {
       const branch = pending.shift();
-      await readDirectory(branch, startingPoints, { signal, matches, consider });
+      await readDirectory(branch, startingPoints, { signal, consider });
       if (branch.length) pending.push(branch);
     }
   }
   async function indexed(provider) {
     if (!provider) return;
     let files;
-    try { files = await provider(search, signal); } catch { signal?.throwIfAborted(); return; }
+    try { files = await provider(stem, signal); } catch { signal?.throwIfAborted(); return; }
     for (const file of files) await consider(file);
   }
 
   try {
     // Limit concurrent enumerations while giving nearby folders and the index a head start.
-    await Promise.all([indexed(indexSearch), indexed(everythingSearch), traverse(), traverse(), traverse()]);
+    await runAbortable(() => Promise.all([indexed(indexSearch), indexed(everythingSearch), traverse(), traverse(), traverse()]), { signal });
     signal?.throwIfAborted();
     return snapshot();
+  } catch (error) {
+    if (deadline?.aborted && !request?.aborted) return { ...snapshot(), incomplete: true };
+    throw error;
   } finally {
     clearTimeout(timer);
   }

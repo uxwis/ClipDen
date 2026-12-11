@@ -1,0 +1,5 @@
+{
+  "manifestUrl": "https://github.com/uxwis/ClipDen/releases/latest/download/clipden-update-x64.json",
+  "installerBaseUrl": "https://github.com/uxwis/ClipDen/releases/download/v{version}/",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAZ9vtbTpeEsT3M1JvvoWeHYnPC/zZti1b8Yg9b2xLK1g=\n-----END PUBLIC KEY-----\n"
+}

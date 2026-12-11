@@ -1,7 +1,7 @@
 {
   "name": "ai-video-tagger-desktop",
   "productName": "ClipDen",
-  "version": "0.3.22",
+  "version": "0.3.23",
   "private": true,
   "description": "Windows 视频素材库与悬浮收纳盒",
   "author": "AI Video Tagger",
@@ -13,20 +13,27 @@
     "test": "node --test",
     "prepare:media": "node scripts/prepare-ffmpeg.js",
     "pack": "npm run prepare:media && electron-builder --win --dir --x64",
-    "dist": "npm run prepare:media && electron-builder --win nsis --x64"
+    "dist": "npm run prepare:media && electron-builder --win nsis --x64 --publish never",
+    "update:key": "node scripts/update-release.js key",
+    "update:sign": "node scripts/update-release.js sign"
   },
-  "dependencies": { "koffi": "3.3.7" },
+  "dependencies": { "electron-updater": "6.8.11", "koffi": "3.3.7" },
   "devDependencies": { "electron": "45.2.3", "electron-builder": "26.18.0" },
   "build": {
     "appId": "com.aivideotagger.desktop",
+    "publish": null,
     "directories": { "output": "dist/${version}" },
     "electronLanguages": ["en-US", "zh-CN"],
     "artifactName": "ClipDen-${version}-${arch}-Setup.${ext}",
     "files": ["src/**/*", "ui/**/*", "package.json"],
     "asarUnpack": ["node_modules/@koromix/**/*", "node_modules/koffi/**/*"],
-    "extraResources": [{ "from": "vendor/ffmpeg-lite", "to": "ffmpeg" }],
+    "extraResources": [
+      { "from": "vendor/ffmpeg-lite", "to": "ffmpeg" },
+      { "from": "build/app-update.yml", "to": "app-update.yml" }
+    ],
     "win": { "icon": "ui/icon.ico", "target": "nsis", "signExecutable": false },
     "nsis": {
+      "include": "build/installer.nsh",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

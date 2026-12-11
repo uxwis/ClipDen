@@ -91,6 +91,33 @@ test("cancelled scans and media replaced after preview leave unavailable files o
   assert.equal(library.counts().total, 0);
 });
 
+test("folder imports ignore macOS metadata and dot-prefixed files and folders before preview and tagging", async t => {
+  const { root, library, importer, add, scan } = await fixtures(t);
+  const visible = await add("scan/park.cut.mp4", "video bytes A");
+  const nested = await add("scan/edit/pond.MOV", "video bytes B");
+  await add("scan/._park.cut.mp4", "AppleDouble metadata");
+  await add("scan/.thumbnail.webm", "video preview cache");
+  await add("scan/.cache/preview.mp4", "hidden cache");
+  await add("scan/__MACOSX/park.cut.mp4", "archive metadata with a video extension");
+  await add("scan/edit/__macosx/deep/pond.MOV", "nested archive metadata");
+  await add("scan/edit/.cache/pond.avi", "nested hidden cache");
+
+  const directory = path.join(root, "scan");
+  const status = await scan(directory);
+  assert.equal(status.found, 2);
+  assert.equal(status.toCheck, 2);
+  assert.equal(status.skipped, 0);
+  assert.deepEqual(status.groups, [{ name: "", count: 1 }, { name: "edit", count: 1 }]);
+  assert.deepEqual(status.counts, { added: 2, duplicate: 0, linked: 0 });
+  await importer.import(status.id, {});
+  assert.deepEqual(library.list({ pending: true }).items.map(item => item.path).sort(), [visible, nested].sort());
+
+  await importer.dismiss(status.id);
+  const metadata = await scan(path.join(directory, "__MACOSX"));
+  assert.equal(metadata.found, 0);
+  assert.deepEqual(metadata.groups, []);
+});
+
 test("rescanning changed content at an imported path preserves the old asset's verified backup", async t => {
   const { root, library, importer, add, scan } = await fixtures(t);
   const original = await add("scan/file.mp4", "same A");
@@ -183,4 +210,73 @@ test("exiting during analysis puts the video back in the queue and the next star
     await resumed.stop();
     reopened.close();
   }
+});
+
+test("active analysis can be paused, unloaded, resumed, removed, and restored", { timeout: 15_000 }, async t => {
+  const { root, library } = await fixtures(t);
+  const file = path.join(root, "pause.mp4");
+  const tools = mediaTools(false);
+  execFileSync(tools.ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "color=blue:size=96x64:rate=4",
+    "-t", "1", "-c:v", "mpeg4", file], { windowsHide: true });
+  const config = { endpoint: "http://127.0.0.1:11434/api/chat", model: "test", key: "", local: true };
+  const queue = new Queue({ library, tools, temporary: path.join(root, "frames"), model: { load: () => config },
+    onChange() {}, onConfigError(error) { assert.fail(error); } });
+  const started = [Promise.withResolvers(), Promise.withResolvers()];
+  let attempts = 0;
+  let unloaded;
+  t.mock.method(globalThis, "fetch", async (_url, { signal, body }) => {
+    const input = JSON.parse(body);
+    if (input.keep_alive === 0) {
+      unloaded = input;
+      return Response.json({ done: true });
+    }
+    const active = started[attempts++];
+    if (active) {
+      active.resolve();
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason), { once: true }));
+    }
+    return Response.json({ message: { content: JSON.stringify({ summary: "蓝色画面", tags: ["蓝色"] }) } });
+  });
+  try {
+    await library.enqueue([file]);
+    queue.kick();
+    await started[0].promise;
+    queue.setPaused(true);
+    await queue.unloading;
+    assert.equal(library.counts().queued, 1);
+    assert.equal(library.setting("taggingPaused"), true);
+    assert.deepEqual(unloaded, { model: "test", messages: [], keep_alive: 0, stream: false });
+    queue.setPaused(false);
+    await started[1].promise;
+    const id = queue.active.id;
+    assert.equal(await queue.removeVideos([id]), 1);
+    await queue.loop;
+    assert.equal(library.get(id), null);
+    assert.equal(library.undoRemoval(), 1);
+    assert.equal(library.get(id).state, "queued");
+    queue.kick();
+    await queue.loop;
+    assert.equal(library.counts().done, 1);
+  } finally { await queue.stop(); }
+});
+
+test("undoing removal restores the library record and alternate source without changing the media", async t => {
+  const { root, library, importer, add, scan } = await fixtures(t);
+  const original = await add("main.mp4", "same");
+  const alternate = await add("backup/alt.mp4", "same");
+  const status = await scan(root);
+  await importer.import(status.id, {});
+  const item = library.takeNext();
+  const thumbnail = Buffer.from("cover");
+  const analysis = { summary: "已打标", tags: ["测试"] };
+  library.extracted(item.id, 1, thumbnail);
+  library.complete(item.id, analysis);
+  assert.equal(library.removeMany([item.id]), 1);
+  assert.equal(library.get(item.id), null);
+  assert.equal(library.sources(item.id).length, 0);
+  assert.equal(library.undoRemoval(), 1);
+  assert.deepEqual(library.get(item.id).analysis, analysis);
+  assert.deepEqual(Buffer.from(library.thumb(item.id)), thumbnail);
+  assert.deepEqual(new Set(library.sources(item.id).map(source => source.path)), new Set([original, alternate]));
+  assert.equal(await fs.readFile(original, "utf8"), "same");
 });

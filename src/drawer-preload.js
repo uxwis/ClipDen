@@ -19,5 +19,6 @@ contextBridge.exposeInMainWorld("assetDrawer", {
   relink: id => call("relink", id),
   onShown: callback => subscribe("drawer-shown", callback),
   onChange: callback => subscribe("changed", callback),
+  onCoverChange: callback => subscribe("cover-changed", callback),
   onLanguage: callback => subscribe("language", callback),
 });

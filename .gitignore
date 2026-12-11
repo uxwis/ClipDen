@@ -5,6 +5,7 @@ vendor/
 /.env
 /.env.*
 !/.env.example
+/.clipden-update-key.pem
 /exports/
 /promo-film/.edge-profile/
 /promo-film/out/

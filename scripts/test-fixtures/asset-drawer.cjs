@@ -207,7 +207,7 @@ async function verify() {
   await drawerJs(() => document.getElementById("relink").click());
   await until(() => js(main, () => document.getElementById("relink-dialog").open), "The existing relink dialog did not open");
   assert.equal(drawer.isVisible(), false);
-  assert.equal(await js(main, () => document.getElementById("relink-query").value), "移走的素材");
+  assert.match(await js(main, () => document.getElementById("relink-original").textContent), /移走的素材\.mov/);
   web.debugger.detach();
 }
 

@@ -9,11 +9,11 @@ window.ClipDenEmpty = (() => {
     pearl: "#f7fcff", ice: "#d8edf4", sky: "#a9d7ed", blue: "#20afff",
     green: "#5ad363", mint: "#b7f7ef", cyan: "#03dfef", glass: "#ecffff",
   };
-  const timeline = (type, values, times, attribute) => {
+  const timeline = (type, values, times, attribute, brief = false) => {
     const tag = type ? "animateTransform" : "animate";
     const spline = Array(values.split(";").length - 1).fill(".4 0 .2 1").join(";");
     return `<${tag} attributeName="${attribute || "transform"}" ${type ? `type="${type}"` : ""}
-      values="${values}" keyTimes="${times}" dur="${duration}" repeatCount="indefinite"
+      values="${values}" keyTimes="${times}" ${brief ? 'dur="1.1s" fill="freeze"' : `dur="${duration}" repeatCount="indefinite"`}
       calcMode="spline" keySplines="${spline}"/>`;
   };
 
@@ -43,11 +43,14 @@ window.ClipDenEmpty = (() => {
     const id = "empty-material-" + ++serial;
     const receiving = scene === "import" || scene === "tags";
     const importingFolder = scene === "folder-import";
-    const searching = scene === "search";
+    const relinking = scene === "relink-search";
+    const searching = scene === "search" || relinking;
+    const animate = (type, values, times, attribute) => timeline(type, values, times, attribute, relinking);
     const preparing = scene === "preparing";
     const resting = scene === "reconnect";
     const lid = importingFolder ? "-16 160 104;-18 160 104;-17 160 104;-14 160 104;-16 160 104"
-      : searching ? "-7 160 104;-18 160 104;3 160 104;-7 160 104"
+      : relinking ? "0 160 104;-11 160 104;-5 160 104;0 160 104"
+        : searching ? "-7 160 104;-18 160 104;3 160 104;-7 160 104"
       : resting ? "-4 160 104;-11 160 104;-4 160 104;-4 160 104"
         : "-8 160 104;-20 160 104;-20 160 104;-3 160 104;-8 160 104";
     const lidTimes = searching || resting ? "0;.3;.65;1" : "0;.22;.44;.68;1";
@@ -82,25 +85,29 @@ window.ClipDenEmpty = (() => {
       </defs>
       <ellipse cx="160" cy="226" rx="76" ry="8" fill="#000" opacity=".35" filter="url(#${id}-soft)"/>
       <ellipse cx="160" cy="224" rx="82" ry="16" fill="url(#${id}-light)">
-        ${timeline("", ".45;.9;.45", "0;.5;1", "opacity")}
+        ${animate("", ".45;.9;.45", "0;.5;1", "opacity")}
       </ellipse>
       <g class="empty-float-motion">
-        ${timeline("translate", importingFolder ? "0 0;0 -3;0 0" : "0 0;0 -8;0 0", "0;.5;1")}
+        ${animate("translate", importingFolder ? "0 0;0 -3;0 0" : "0 0;0 -8;0 0", "0;.5;1")}
         <g transform="translate(160 213)"><g class="empty-catch-motion">
           ${receiving ? timeline("scale", "1 1;1 1;1.035 .96;.985 1.025;1 1", "0;.44;.57;.7;1") : ""}
           <g transform="translate(-160 -213)">
             <path d="M107 104h106c10 0 17 7 21 17l7 17c2 7-3 11-14 11H93c-11 0-16-4-14-11l7-17c4-10 11-17 21-17Z" fill="url(#${id}-rim)" stroke="#d4faff" stroke-width="1.3"/>
-            <path d="M109 111h102c7 0 11 4 14 11l6 12c2 4-1 6-8 6H97c-7 0-10-2-8-6l6-12c3-7 7-11 14-11Z" fill="url(#${id}-inside)"/>
-            <g class="empty-lid-motion">
-              ${timeline("rotate", lid, lidTimes)}
+            <path class="empty-box-opening" d="M109 111h102c7 0 11 4 14 11l6 12c2 4-1 6-8 6H97c-7 0-10-2-8-6l6-12c3-7 7-11 14-11Z" fill="url(#${id}-inside)"/>
+            <g class="empty-lid-position"><g class="empty-lid-motion">
+              ${animate("rotate", lid, lidTimes)}
               <path d="M105 65h109c10 0 15 4 19 12l6 12c3 7-2 12-12 13H94c-12 0-17-5-13-12l9-14c4-7 7-11 15-11Z" fill="url(#${id}-lid)" stroke="#d5f8f1" stroke-width="1.2"/>
               <path d="M98 75h121c4 0 7 2 9 6l3 5c2 3 0 5-6 5H94c-5 0-7-2-5-5l4-6c1-3 3-5 5-5Z" fill="#e0fff7" opacity=".22"/>
               <path d="M91 97h139" stroke="#ecfffc" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>
-            </g>
+            </g></g>
             ${importingFolder ? folderCards(id) : `<g class="empty-card-motion">
-              ${timeline("translate", card, cardTimes)}
-              ${timeline("", opacity, opacityTimes, "opacity")}
-              <g transform="rotate(-8)">${videoCard(id, scene === "tags")}</g>
+              ${animate("translate", card, cardTimes)}
+              ${animate("", opacity, opacityTimes, "opacity")}
+              <g transform="rotate(-8)">${relinking
+                ? `<circle r="17" fill="url(#${id}-glass)" stroke="${palette.glass}" stroke-width="1.6"/>
+                  <path d="m12 12 11 11" stroke="${palette.glass}" stroke-width="5" stroke-linecap="round"/>
+                  <path d="m-4-6 10 6-10 6Z" fill="#1689c1"/>`
+                : videoCard(id, scene === "tags")}</g>
             </g>`}
             <path d="M80 137c46 8 114 8 160 0l-8 57c-2 13-10 20-24 20h-96c-14 0-22-7-24-20Z" fill="url(#${id}-pearl)"/>
             <path d="M81 138c45 9 113 9 158 0" stroke="#f0ffff" stroke-opacity=".85" stroke-width="2"/>
@@ -116,7 +123,8 @@ window.ClipDenEmpty = (() => {
 
   function setMotion(root, enabled) {
     for (const svg of root.querySelectorAll("svg[data-empty-animation]")) {
-      if (enabled) svg.unpauseAnimations();
+      const relink = svg.dataset.emptyAnimation === "relink-search";
+      if (enabled && (!relink || svg.parentElement.dataset.state === "searching")) svg.unpauseAnimations();
       else if (!svg.animationsPaused()) {
         svg.pauseAnimations();
         svg.setCurrentTime(0);

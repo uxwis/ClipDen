@@ -54,6 +54,10 @@
   </div>
   <div class="layout">
     <main id="workspace" class="workspace">
+      <section id="update-notice" class="update-notice" hidden>
+        <span id="update-notice-message" role="status"></span>
+        <button id="update-notice-restart" class="secondary" type="button" data-i18n-text="updateRestart">重启更新</button>
+      </section>
       <section id="model-notice" class="model-notice" aria-label="视觉模型状态" data-i18n-aria-label="visionStatus" hidden>
         <img class="model-notice-friend" src="icon.svg" width="32" height="32" alt="">
         <div class="model-notice-copy"><strong id="model-notice-title">小帮手还在等你</strong><p id="model-notice-message" role="status"></p></div>
@@ -65,13 +69,9 @@
           <header class="pending-heading">
             <h2 id="pending-title" data-i18n-text="pendingTitle">待打标</h2>
             <span id="pending-count"></span>
-            <div id="pending-pagination" class="pending-pagination" hidden>
-              <button id="pending-previous" class="icon-button" type="button" aria-label="上一批待打标视频" data-i18n-aria-label="pendingPrevious" title="上一批" data-i18n-title="previousBatch"><svg><use href="#i-chevron-right"/></svg></button>
-              <span id="pending-page"></span>
-              <button id="pending-next" class="icon-button" type="button" aria-label="下一批待打标视频" data-i18n-aria-label="pendingNext" title="下一批" data-i18n-title="nextBatch"><svg><use href="#i-chevron-right"/></svg></button>
-            </div>
+            <button id="pending-pause" class="secondary" type="button"></button>
           </header>
-          <div id="pending-list" class="pending-list"></div>
+          <div id="pending-list" class="pending-list" tabindex="0" aria-labelledby="pending-title"><div id="pending-track"></div></div>
         </section>
         <p id="notice-message" class="notice" hidden></p>
         <div class="workspace-heading"><h1 id="page-title" tabindex="-1" hidden></h1><span id="results-count"></span><button id="clear-tag" type="button" class="tag" hidden><span data-i18n-text="clearTag">清除标签</span><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
@@ -110,6 +110,7 @@
     </aside>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>
+  <div id="removal-toast" class="toast removal-toast" hidden></div>
 
   <dialog id="folder-import-dialog" aria-labelledby="folder-import-title">
     <header class="dialog-heading">
@@ -139,16 +140,20 @@
   <dialog id="relink-dialog" aria-labelledby="relink-title" aria-describedby="relink-original">
     <header class="dialog-heading">
       <h2 id="relink-title" data-i18n-text="relinkTitle">查找原视频</h2>
-      <button type="button" id="relink-close" class="icon-button" aria-label="关闭搜索" data-i18n-aria-label="relinkClose"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button type="button" id="relink-close" class="icon-button" aria-label="关闭搜索" data-i18n-aria-label="relinkClose" autofocus><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     </header>
     <p id="relink-original"></p>
-    <label for="relink-query" data-i18n-text="relinkQuery">按文件名搜索</label>
-    <input id="relink-query" type="search" autocomplete="off" maxlength="255" aria-controls="relink-results" autofocus>
-    <p id="relink-status" role="status"></p>
-    <div id="relink-results" role="listbox" tabindex="0" aria-label="匹配的视频" data-i18n-aria-label="relinkMatches"></div>
+    <div class="relink-content">
+      <div id="relink-results" role="listbox" tabindex="0" aria-label="匹配的视频" data-i18n-aria-label="relinkMatches" hidden></div>
+      <div class="relink-feedback">
+        <div id="relink-art" aria-hidden="true"></div>
+        <p id="relink-status" role="status"></p>
+      </div>
+    </div>
     <p id="relink-error" role="alert"></p>
     <footer class="dialog-actions">
       <button id="relink-browse" class="secondary" type="button" data-i18n-text="relinkBrowse">手动选择文件…</button>
+      <button id="relink-deepen" class="secondary" type="button" data-i18n-text="relinkDeepen" hidden>深度检索</button>
       <button id="relink-confirm" class="primary" type="button" data-i18n-text="relink" disabled>重新关联</button>
     </footer>
   </dialog>
@@ -243,6 +248,10 @@
           <p id="gesture-message" class="settings-status" role="status" hidden></p>
         </div>
       </section>
+    </div>
+    <div id="settings-updates" class="settings-updates" hidden>
+      <span id="settings-update-status" role="status"></span>
+      <button id="settings-update-action" class="secondary" type="button">检查更新</button>
     </div>
     <footer class="settings-footer">
       <button id="user-feedback" class="feedback-link" type="button"><span data-i18n-text="feedback">意见反馈</span><svg aria-hidden="true"><use href="#i-external"/></svg></button>

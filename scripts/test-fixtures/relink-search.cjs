@@ -23,10 +23,10 @@ process.env.VIDEO_TAGGER_PROFILE = profile;
 app.disableHardwareAcceleration();
 fs.mkdirSync(profile);
 
-function createCandidate(folder, content) {
+function createCandidate(folder, content, filename = name) {
   const parent = path.join(media, folder);
   fs.mkdirSync(parent, { recursive: true });
-  const file = path.join(parent, name);
+  const file = path.join(parent, filename);
   fs.writeFileSync(file, content);
   return fs.realpathSync.native(file);
 }
@@ -37,7 +37,8 @@ execFileSync(mediaTools(false).ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "col
 const video = fs.readFileSync(sample);
 const moved = createCandidate("moved", video);
 const transient = createCandidate("transient", Buffer.alloc(video.length));
-const other = createCandidate("other", "different size");
+createCandidate("other", "different size");
+const renamed = createCandidate("renamed", video, "最终导出.webm");
 const size = fs.statSync(moved).size;
 const library = new Library(path.join(profile, "library.sqlite"));
 library.saveSetting("shiftDrop", false);
@@ -53,21 +54,19 @@ dialog.showOpenDialog = async () => {
   chooserCalls++;
   return { canceled: true, filePaths: [] };
 };
-const pendingQuery = "晨雾";
-let firstSignal, pendingSignal;
+let pendingSignal;
+let holdIndex = true;
+let slowQuickSearch = false;
 function waitForAbort(signal) {
   return signal.aborted ? Promise.resolve() : new Promise(resolve => signal.addEventListener("abort", resolve, { once: true }));
 }
 const searchFiles = search.searchRelinkCandidates;
-search.searchRelinkCandidates = async (item, query, options) => {
-  if (query === pendingQuery) pendingSignal = options.signal;
-  // Leave the first index request pending: the UI has to render matches from the directory walk before it completes.
-  let indexSearch = null;
-  if (!firstSignal || query === pendingQuery) {
-    firstSignal ??= options.signal;
-    indexSearch = async () => { await waitForAbort(options.signal); return []; };
-  }
-  return searchFiles(item, query, { ...options, roots: [media], indexSearch, everythingSearch: null });
+search.searchRelinkCandidates = async (item, options) => {
+  pendingSignal = options.signal;
+  // Matches from the directory walk should appear while the independent index is still busy.
+  const indexSearch = holdIndex || (slowQuickSearch && options.timeLimitMs)
+    ? async (_, signal) => { await waitForAbort(signal); return []; } : null;
+  return searchFiles(item, { ...options, roots: [media], indexSearch, everythingSearch: null });
 };
 require("../../src/main");
 
@@ -100,38 +99,39 @@ async function verify() {
   await until(() => js(s => document.querySelector(s)?.textContent.includes("重新关联"), relink), "Missing video has no Relink action");
 
   const modal = "#relink-dialog";
-  const queryBox = "#relink-query";
-  const expectMatches = () => until(() => js((s, paths) => paths.every(p => document.querySelector(s).textContent.includes(p)),
-    modal, [moved, transient, other]), "Results did not display different locations of identically named videos");
+  const bounds = () => js(s => {
+    const { x, y, width, height } = document.querySelector(s).getBoundingClientRect();
+    return { x, y, width, height };
+  }, modal);
+  const expectMatches = () => until(() => js(paths => {
+    const rows = [...document.querySelectorAll("#relink-results [role=option]")].map(row => row.dataset.path);
+    return JSON.stringify(rows) === JSON.stringify(paths);
+  }, [moved, transient, renamed]), "Results did not prioritize same-sized names or include a renamed copy");
   const open = async () => {
     await click(relink);
     await until(() => js(s => document.querySelector(s)?.open, modal), "Relink did not open the search window");
-    assert.equal(await js(s => document.querySelector(s).value, queryBox), path.parse(name).name);
+    assert.equal(await js(s => document.querySelector(s).querySelector("input, label"), modal), null);
     await expectMatches();
   };
 
   await open();
+  const fixedBounds = await bounds();
+  assert.equal(fixedBounds.width, 480);
   assert.equal(chooserCalls, 0);
+  assert.ok(await js(() => document.querySelector("#relink-art").hidden));
   const selectResult = file => js(location => {
     const row = Array.from(document.querySelectorAll("#relink-results [role=option]"))
       .find(option => option.dataset.path === location);
     if (!row) throw new Error("No result row for " + location);
     row.click();
-    return row.getAttribute("aria-disabled") === "true";
+    return row.getAttribute("aria-selected") === "true";
   }, file);
-  assert.equal(await selectResult(other), true, "An incompatible match should be disabled");
-  await js(s => document.querySelector(s).focus(), queryBox);
+  await js(() => document.querySelector("#relink-results").focus());
   key("Down");
-  await until(() => js(() => !!document.querySelector("#relink-results [aria-selected=true]:not([aria-disabled=true])")),
-    "The down arrow did not select an eligible video");
-  await js((s, text) => {
-    const input = document.querySelector(s);
-    input.focus();
-    input.value = text;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  }, queryBox, pendingQuery);
-  await until(() => pendingSignal, "Editing the query did not launch another search");
-  assert.ok(firstSignal.aborted, "Editing the query did not cancel the previous search");
+  await until(() => js(p => document.querySelector("#relink-results [aria-selected=true]")?.dataset.path === p, moved),
+    "The down arrow did not select the first candidate");
+  assert.equal(await js(() => getComputedStyle(document.querySelector("#relink-results [aria-selected=true]")).outlineColor),
+    "rgb(3, 223, 239)");
   const searchBeforeHide = pendingSignal;
   win.hide();
   await until(() => searchBeforeHide.aborted, "Hiding the library did not cancel the search");
@@ -146,6 +146,7 @@ async function verify() {
   assert.ok(await js(() => !document.getElementById("details").hidden && !!document.getElementById("relink-open")),
     "Closing Relink should keep the missing video's details open");
   assert.equal(chooserCalls, 0, "Searching and canceling should never launch the file chooser");
+  holdIndex = false;
   await open();
   await click("#relink-browse");
   await until(() => chooserCalls === 1, "Manual browse did not invoke the file chooser");
@@ -155,11 +156,12 @@ async function verify() {
 
   // An indexed result may change after it has been displayed.
   fs.appendFileSync(transient, " changed");
-  assert.equal(await selectResult(transient), false);
+  assert.equal(await selectResult(transient), true);
   await click("#relink-confirm");
   await until(() => js(() => document.querySelector("#relink-error")?.textContent.includes("大小")), "Changed file was not rejected");
+  assert.deepEqual(await bounds(), fixedBounds, "A validation error resized the relink dialog");
   assert.equal((await read()).path, original);
-  assert.equal(await selectResult(moved), false);
+  assert.equal(await selectResult(moved), true);
   key("Enter");
   await until(() => js(s => !document.querySelector(s).open, modal), "Successful relink did not close the search");
   const item = await read();
@@ -184,6 +186,61 @@ async function verify() {
     "document.querySelector('#player').videoWidth === 64 && document.querySelector('#player').currentTime > 0"),
   "Preview did not decode and play the moved video");
   await js(() => window.tagger.closePreview());
+
+  const relocated = path.join(media, "relocated", name);
+  fs.mkdirSync(path.dirname(relocated));
+  fs.renameSync(moved, relocated);
+  assert.equal(await js(itemId => window.tagger.openPreview(itemId), Number(id)), false);
+  await until(() => js(s => document.querySelector(s).open, modal), "Previewing a moved file did not show Relink");
+  assert.deepEqual(await bounds(), fixedBounds);
+  assert.equal(preview.isVisible(), false);
+  await click("#relink-close");
+  fs.unlinkSync(relocated);
+  fs.unlinkSync(transient);
+  fs.unlinkSync(renamed);
+  slowQuickSearch = true;
+  assert.equal(await js(itemId => window.tagger.play(itemId), Number(id)), false);
+  await until(() => js(s => document.querySelector(s).open, modal), "Opening a deleted file did not show Relink");
+  assert.deepEqual(await bounds(), fixedBounds);
+  assert.equal(chooserCalls, 1, "Missing files should route to the shared dialog before a native file picker");
+  await until(() => js(() => {
+    const art = document.getElementById("relink-art");
+    const svg = art.firstElementChild;
+    const text = document.getElementById("relink-status").textContent;
+    return art.dataset.state === "searching" && svg.clientWidth >= 240 && !svg.animationsPaused() &&
+      svg.getCurrentTime() > .04 && svg.querySelector("animate").getAttribute("dur") === "1.1s" &&
+      text === "正在检索…" && text === document.getElementById("missing-source-status")?.textContent;
+  }), "The large search illustration did not animate while waiting");
+  if (process.env.CLIPDEN_RELINK_SCREENSHOT) {
+    fs.writeFileSync(process.env.CLIPDEN_RELINK_SCREENSHOT, (await win.capturePage()).toPNG());
+  }
+  await until(() => js(() => {
+    const art = document.getElementById("relink-art");
+    const text = document.getElementById("relink-status").textContent;
+    return art.dataset.state === "empty" && art.firstElementChild.animationsPaused() &&
+      getComputedStyle(art.querySelector(".empty-card-motion")).visibility === "hidden" &&
+      !document.getElementById("relink-deepen").hidden && text === "快速检索未找到匹配的视频。" &&
+      text === document.getElementById("missing-source-status")?.textContent;
+  }), "The quick search did not settle into the same result in the dialog and details");
+  assert.deepEqual(await bounds(), fixedBounds, "The empty result resized the relink dialog");
+  await until(() => js(() => {
+    const art = document.getElementById("relink-art");
+    const lid = art.querySelector(".empty-lid-position");
+    const { a, b, c, d, f } = new DOMMatrix(getComputedStyle(lid).transform);
+    return a === 1 && b === 0 && c === 0 && d === 1 && f === 40 &&
+      getComputedStyle(art.querySelector(".empty-box-opening")).visibility === "hidden" && !lid.getAnimations().length;
+  }), "The lid did not settle closed while the box stayed upright");
+  if (process.env.CLIPDEN_RELINK_EMPTY_SCREENSHOT) {
+    fs.writeFileSync(process.env.CLIPDEN_RELINK_EMPTY_SCREENSHOT, (await win.capturePage()).toPNG());
+  }
+  await click("#relink-deepen");
+  await until(() => js(() => {
+    const text = document.getElementById("relink-status").textContent;
+    return text === "未找到匹配的视频。" && text === document.getElementById("missing-source-status")?.textContent &&
+      document.getElementById("relink-deepen").hidden;
+  }), "A completed deep search did not show the final shared result");
+  await click("#relink-close");
+  assert.equal(await js(() => document.getElementById("missing-source-status")?.textContent), "未找到匹配的视频。");
 }
 
 app.whenReady().then(verify).then(() => {

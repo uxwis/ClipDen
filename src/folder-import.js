@@ -9,8 +9,12 @@ const { inspectVideo } = require("./library");
 const { VIDEO_EXTENSIONS } = require("./media");
 
 const extensions = new Set(VIDEO_EXTENSIONS.map(extension => "." + extension));
-const ignored = new Set(["$recycle.bin", "system volume information", ".git"]);
+const ignored = new Set(["$recycle.bin", "system volume information", "__macosx"]);
 const commitSize = 64;
+
+function ignoredEntry(name) {
+  return name.startsWith(".") || ignored.has(name.toLowerCase());
+}
 
 async function unchanged(video) {
   const stats = await fs.lstat(video.path).catch(() => null);
@@ -89,7 +93,7 @@ class FolderImport {
   async scan(job) {
     const signal = job.controller.signal;
     job.root = await fs.realpath(job.root);
-    const pending = [{ directory: job.root, group: "" }];
+    const pending = ignoredEntry(path.basename(job.root)) ? [] : [{ directory: job.root, group: "" }];
     const sizes = new Map();
     const groups = new Map();
     const seen = new Set();
@@ -103,8 +107,9 @@ class FolderImport {
         const entries = await fs.opendir(directory, { bufferSize: 128 });
         for await (const entry of entries) {
           signal.throwIfAborted();
+          if (ignoredEntry(entry.name)) continue;
           const file = path.join(directory, entry.name);
-          if (entry.isDirectory() && !ignored.has(entry.name.toLowerCase())) {
+          if (entry.isDirectory()) {
             pending.push({ directory: file, group: group || entry.name });
           } else if (entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase())) {
             const video = await inspectVideo(file).catch(() => null);

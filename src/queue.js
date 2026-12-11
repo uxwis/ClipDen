@@ -7,6 +7,7 @@ const { appError, throwIfAborted } = require("./analysis");
 const { extractFrames, compactFrames } = require("./media");
 const { analyze } = require("./model");
 const { t, format, message } = require("../ui/i18n");
+const requeue = Symbol("requeue");
 
 class Queue {
   constructor({ library, tools, temporary, model, onChange, onConfigError }) {
@@ -17,12 +18,16 @@ class Queue {
     this.pending = false;
     this.modelReady = false;
     this.configErrorMessage = "";
+    this.paused = library.setting("taggingPaused", false);
+    this.removing = false;
+    this.unloading = null;
+    this.lastLocal = null;
   }
 
   get configError() { return format(this.configErrorMessage); }
 
   kick() {
-    if (this.stopping) return;
+    if (this.stopping || this.paused || this.removing || this.unloading) return;
     this.pending = true;
     if (this.loop) return;
     this.loop = this.drain().catch(error => {
@@ -47,6 +52,51 @@ class Queue {
     this.stopping = true;
     this.active?.controller.abort();
     await this.loop;
+    await this.unloading;
+  }
+
+  setPaused(paused) {
+    if (this.paused === paused) return;
+    this.library.saveSetting("taggingPaused", paused);
+    this.paused = paused;
+    if (paused) {
+      this.active?.controller.abort(requeue);
+      this.unloading ??= this.releaseLocal().finally(() => {
+        this.unloading = null;
+        this.kick();
+      });
+    } else this.kick();
+    this.onChange();
+  }
+
+  async releaseLocal() {
+    await this.loop;
+    const config = this.lastLocal;
+    this.lastLocal = null;
+    if (!config) return;
+    try {
+      const response = await fetch(config.endpoint, {
+        method: "POST", headers: { "content-type": "application/json" }, redirect: "error",
+        body: JSON.stringify({ model: config.model, messages: [], keep_alive: 0, stream: false }),
+        signal: AbortSignal.timeout(3000),
+      });
+      await response.body?.cancel();
+    } catch { /* The user may already have stopped the local service. */ }
+  }
+
+  async removeVideos(ids) {
+    if (this.removing) throw appError("BUSY", message("actionUnavailable"));
+    this.removing = true;
+    try {
+      if (this.active && ids.includes(this.active.id)) {
+        this.active.controller.abort(requeue);
+        await this.loop;
+      }
+      return this.library.removeMany(ids);
+    } finally {
+      this.removing = false;
+      this.kick();
+    }
   }
 
   setModelStatus(ready, message = "") {
@@ -59,13 +109,13 @@ class Queue {
   }
 
   async drain() {
-    while (!this.stopping) {
+    while (!this.stopping && !this.paused && !this.removing) {
       this.pending = false;
       let config;
       try { config = await this.model.load(); }
       catch (error) { this.setModelStatus(false, error.localized || error.message); return; }
       this.setModelStatus(!!config);
-      if (!config || this.stopping) return;
+      if (!config || this.stopping || this.paused || this.removing) return;
       const item = this.library.takeNext();
       if (!item) return;
       const taggingPreferences = this.library.taggingPreferences();
@@ -93,6 +143,7 @@ class Queue {
       throwIfAborted(signal);
       this.library.extracted(item.id, duration, thumbnail);
       this.onChange();
+      if (config.local) this.lastLocal = config;
       const result = await analyze(config, frames, item.name, {
         signal, taggingPreferences,
         prepareCompactFrames: compactSignal => compactFrames(this.tools, frames, work, compactSignal),
@@ -102,7 +153,7 @@ class Queue {
       this.library.complete(item.id, result);
     } catch (error) {
       if (signal.aborted) {
-        if (this.stopping) this.library.requeue(item.id);
+        if (this.stopping || signal.reason === requeue) this.library.requeue(item.id);
         else this.library.end(item.id, "canceled", t("taskCanceled"));
       } else {
         const failure = error.code === "AI_RESULT_INVALID" ? t("taskBadResult")

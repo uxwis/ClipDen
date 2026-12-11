@@ -2,7 +2,8 @@
 
 const { t } = require("../ui/i18n");
 
-function visionStatus({ configured, ready, error, downloading }) {
+function visionStatus({ configured, ready, error, downloading, paused }) {
+  if (configured && paused && !downloading) return { state: "paused", label: t("taggingPaused"), message: "" };
   if (configured && ready) return { state: "ready", label: t("queued"), message: "" };
   if (downloading) return {
     state: "downloading", label: t("waitingForDownload"), message: t("downloadingHint"),

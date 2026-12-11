@@ -36,23 +36,17 @@ function stopPreview() {
 }
 
 function assetCard(item) {
-  const { id, name, cover, tags } = item;
+  const { id, name, mtime, tags } = item;
   const row = document.createElement("li");
   row.className = "asset";
   row.draggable = true;
   row.dataset.id = id;
+  row.dataset.mtime = mtime;
   row.title = name;
   const thumbnail = document.createElement("span");
   thumbnail.className = "thumbnail";
   thumbnail.setAttribute("aria-hidden", "true");
-  if (cover) {
-    const image = document.createElement("img");
-    image.src = `tagger://thumb/${id}`;
-    image.alt = "";
-    image.draggable = false;
-    image.loading = "lazy";
-    thumbnail.append(image);
-  }
+  showCover(thumbnail, item);
   row.addEventListener("pointerenter", event => {
     if (event.pointerType !== "mouse" || event.buttons || dragging || searchTimer || document.hidden) return;
     stopPreview();
@@ -156,6 +150,10 @@ api.onShown(() => {
   refresh();
 });
 api.onChange(refresh);
+api.onCoverChange?.(cover => {
+  const row = list.querySelector('.asset[data-id="' + cover.id + '"]');
+  if (row?.dataset.mtime === String(cover.mtime)) showCover(row.querySelector(".thumbnail"), cover);
+});
 api.onLanguage(language => { localizeDocument(language); updateLabels(); });
 localizeDocument(initialLanguage());
 updateLabels();

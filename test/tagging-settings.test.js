@@ -28,3 +28,6 @@ test("Windows settings stay the same size across model sources, expose a hidden 
 
 test("tags use the brand colors with a saved legacy palette", { timeout: 15_000 },
   t => verifySettings(t, ["palette"]));
+
+test("a paused ClipDen restart still recognizes the saved Ollama model without downloading or resuming", { timeout: 15_000 },
+  t => verifySettings(t, ["paused-model"]));

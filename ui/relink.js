@@ -1,25 +1,33 @@
 "use strict";
 
-function installRelinkDialog({ api, t, formatBytes, onLinked }) {
+function installRelinkDialog({ api, t, formatBytes, motionEnabled, onStatus, onLinked }) {
   const get = id => document.getElementById("relink-" + id);
   const dialog = get("dialog");
-  const query = get("query");
   const list = get("results");
   const confirm = get("confirm");
   const browse = get("browse");
+  const deepen = get("deepen");
   const close = get("close");
+  const art = get("art");
+  const status = get("status");
+  const errorText = get("error");
   let item;
-  let timer;
   let sequence = 0;
   let activeRequest;
+  let animationDelay;
+  let slow = false;
+  let finished = false;
+  let resumeOnShow = false;
   let candidates = [];
   let selected;
-  let truncated = false;
+  let limited = false;
+  let incomplete = false;
+  let fullSearch = false;
   let busy = false;
 
   function cancelSearch() {
-    clearTimeout(timer);
-    timer = undefined;
+    clearTimeout(animationDelay);
+    slow = false;
     if (activeRequest !== undefined) {
       const request = activeRequest;
       activeRequest = undefined;
@@ -29,13 +37,21 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
 
   function updateStatus() {
     const n = candidates.length;
+    const searching = activeRequest !== undefined;
     let key;
     if (busy) key = "relinkChecking";
-    else if (!query.value.trim()) key = "relinkNoQuery";
-    else if (truncated) key = "relinkLimited";
-    else if (activeRequest !== undefined || timer !== undefined) key = n ? "relinkProgress" : "relinkSearching";
-    else key = n ? "relinkCount" : "relinkEmpty";
-    get("status").textContent = t(key, { n });
+    else if (searching) key = n ? "relinkProgress" : "relinkSearching";
+    else if (n) key = limited ? "relinkLimited" : "relinkCount";
+    else if (finished) key = incomplete ? "relinkQuickEmpty" : "relinkEmpty";
+    const label = key ? t(key, { n }) : "";
+    if (status.textContent !== label) status.textContent = label;
+    if (item) onStatus(item.id, label);
+    art.hidden = n > 0 || !key;
+    art.dataset.state = finished && !busy && !n ? "empty" : slow && searching && !n ? "searching" : "waiting";
+    window.ClipDenEmpty.setMotion(art, motionEnabled());
+    list.hidden = !n;
+    deepen.hidden = !finished || !incomplete;
+    deepen.disabled = busy;
   }
 
   function select(row) {
@@ -59,23 +75,21 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
 
   function render(snapshot) {
     candidates = snapshot.candidates;
-    truncated = snapshot.truncated;
+    limited = snapshot.limited;
+    incomplete = snapshot.incomplete === true;
     const rows = document.createDocumentFragment();
     let current;
     for (const [index, file] of candidates.entries()) {
       const row = document.createElement("div");
-      const eligible = file.size === item.size;
       row.className = "relink-option";
       row.id = "relink-option-" + index;
       row.dataset.path = file.path;
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", "false");
-      row.setAttribute("aria-disabled", String(!eligible));
       const size = field("relink-size", formatBytes(file.size));
       size.title = file.size.toLocaleString(document.documentElement.lang) + " B";
       row.append(field("relink-name", file.name), size, field("relink-path", file.path));
-      if (!eligible) row.append(field("relink-mismatch", t("relinkSizeMismatch")));
-      if (eligible && file.path === selected) current = row;
+      if (file.path === selected) current = row;
       rows.append(row);
     }
     list.replaceChildren(rows);
@@ -83,72 +97,74 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
     updateStatus();
   }
 
-  async function search() {
-    timer = undefined;
+  async function search(expanded = fullSearch) {
     const request = ++sequence;
+    fullSearch = expanded;
     activeRequest = request;
+    finished = false;
+    animationDelay = setTimeout(() => {
+      slow = true;
+      updateStatus();
+    }, 220);
     updateStatus();
     try {
-      const result = await api.searchRelink(item.id, query.value.trim(), request);
+      const result = await api.searchRelink(item.id, request, expanded);
       if (activeRequest !== request || !dialog.open) return;
       activeRequest = undefined;
+      clearTimeout(animationDelay);
+      slow = false;
+      finished = true;
       render(result);
     } catch (error) {
       if (activeRequest !== request || !dialog.open) return;
       activeRequest = undefined;
-      get("status").textContent = candidates.length ? t("relinkCount", { n: candidates.length }) : "";
-      get("error").textContent = error.message;
+      clearTimeout(animationDelay);
+      slow = false;
+      updateStatus();
+      errorText.textContent = error.message;
+      onStatus(item.id, error.message);
     }
-  }
-
-  function startSearch(immediate) {
-    cancelSearch();
-    get("error").textContent = "";
-    if (query.value.trim() && !immediate) timer = setTimeout(search, 180);
-    render({ candidates: [], truncated: false });
-    if (query.value.trim() && immediate) search();
   }
 
   async function commit(manual) {
     if (busy || (!manual && !selected)) return;
-    const resume = activeRequest !== undefined || timer !== undefined;
+    const resume = activeRequest !== undefined;
     cancelSearch();
     busy = true;
-    confirm.disabled = browse.disabled = close.disabled = query.disabled = true;
-    get("error").textContent = "";
+    confirm.disabled = browse.disabled = close.disabled = true;
+    errorText.textContent = "";
     updateStatus();
     try {
       const linked = manual ? await api.relink(item.id) : await api.relink(item.id, selected);
       if (linked) {
+        onStatus(item.id, "");
         dialog.close();
         onLinked();
-      } else if (!manual) get("error").textContent = t("relinkFailed");
+      } else if (!manual) errorText.textContent = t("relinkFailed");
     } catch (error) {
-      get("error").textContent = error.message;
+      errorText.textContent = error.message;
     } finally {
       busy = false;
-      browse.disabled = close.disabled = query.disabled = false;
+      browse.disabled = close.disabled = false;
       confirm.disabled = !selected;
       if (dialog.open) {
-        if (resume) search();
+        resumeOnShow = resume && document.hidden;
+        if (resume && !resumeOnShow) search(fullSearch);
         else updateStatus();
         (manual ? browse : list).focus();
       }
     }
   }
 
-  function eligibleRow(event) {
-    return !busy && event.target.closest('[role="option"][aria-disabled="false"]');
-  }
   list.addEventListener("click", event => {
-    const row = eligibleRow(event);
+    const row = !busy && event.target.closest('[role="option"]');
     if (row) {
       select(row);
       list.focus();
     }
   });
   list.addEventListener("dblclick", event => {
-    const row = eligibleRow(event);
+    const row = !busy && event.target.closest('[role="option"]');
     if (row) { select(row); commit(false); }
   });
   dialog.addEventListener("keydown", event => {
@@ -158,16 +174,15 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
       if (!busy) dialog.close();
       return;
     }
-    if (busy || (event.target !== query && event.target !== list)) return;
-    if (event.key === "Enter" && event.target === list) {
+    if (busy || event.target !== list) return;
+    if (event.key === "Enter") {
       event.preventDefault();
       commit(false);
       return;
     }
-    const inList = event.target === list;
-    if (!["ArrowDown", "ArrowUp"].includes(event.key) && !(inList && ["Home", "End"].includes(event.key))) return;
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const options = [...list.querySelectorAll('[aria-disabled="false"]')];
+    const options = [...list.children];
     if (!options.length) return;
     const last = options.length - 1;
     const index = options.findIndex(row => row.dataset.path === selected);
@@ -183,19 +198,29 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
   api.onRelinkResults?.(snapshot => {
     if (dialog.open && snapshot.id === item?.id && snapshot.requestId === activeRequest) render(snapshot);
   });
-  query.addEventListener("input", () => startSearch(false));
   document.addEventListener("visibilitychange", () => {
     if (!dialog.open || busy) return;
-    if (document.hidden) cancelSearch();
-    else if (query.value.trim()) search();
+    if (document.hidden) {
+      resumeOnShow = activeRequest !== undefined;
+      cancelSearch();
+      updateStatus();
+    } else if (resumeOnShow) {
+      resumeOnShow = false;
+      search();
+    }
   });
   confirm.addEventListener("click", () => commit(false));
+  deepen.addEventListener("click", () => {
+    errorText.textContent = "";
+    search(true);
+  });
   browse.addEventListener("click", () => commit(true));
   close.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", event => { if (busy) event.preventDefault(); });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     cancelSearch();
+    if (item && !finished) onStatus(item.id, "");
     item = undefined;
     candidates = [];
     list.replaceChildren();
@@ -203,15 +228,19 @@ function installRelinkDialog({ api, t, formatBytes, onLinked }) {
   });
 
   return function openRelink(video) {
+    if (dialog.open) return;
+    cancelSearch();
     item = video;
     selected = undefined;
-    const dot = video.name.lastIndexOf(".");
-    query.value = dot > 0 ? video.name.slice(0, dot) : video.name;
+    finished = false;
+    fullSearch = false;
+    resumeOnShow = false;
+    errorText.textContent = "";
+    art.innerHTML = window.ClipDenEmpty.illustration("relink-search");
     get("original").textContent = video.name + " · " + formatBytes(video.size);
     get("original").title = video.path;
+    render({ candidates: [], limited: false });
     dialog.showModal();
-    query.focus();
-    query.select();
-    startSearch(true);
+    search();
   };
 }

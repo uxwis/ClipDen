@@ -94,6 +94,10 @@ class Library {
         WHERE cover_failed <> 0 AND lower(name) LIKE '%.mov'`).run();
       this.saveSetting("movCoverRetryRevision", MOV_COVER_RETRY_REVISION);
     }
+    if (!this.setting("systemCoverRetry", false)) {
+      this.db.prepare("UPDATE items SET cover_failed = 0 WHERE cover_failed <> 0 AND thumbnail IS NULL").run();
+      this.saveSetting("systemCoverRetry", true);
+    }
     this.db.prepare(`UPDATE items SET state = 'queued', error = NULL, updated_at = ?
       WHERE state IN ('extracting', 'analyzing', 'interrupted')`).run(Date.now());
   }
@@ -113,12 +117,18 @@ class Library {
       WHERE thumbnail IS NULL AND cover_failed = 0 ORDER BY id DESC LIMIT 1`).get();
   }
 
+  coverTarget(id) {
+    return this.db.prepare(`SELECT id, path, size, mtime FROM items
+      WHERE id = ? AND thumbnail IS NULL AND cover_failed = 0`).get(id);
+  }
+
   storeCover(item, cover) {
     return this.db.prepare(`UPDATE items SET thumbnail = ?, duration = COALESCE(duration, ?),
       cover_failed = ?, updated_at = CASE WHEN ? = 0 THEN ? ELSE updated_at END
-      WHERE id = ? AND path = ? AND size = ? AND mtime = ? AND thumbnail IS NULL`)
-      .run(cover?.thumbnail ?? null, cover?.duration ?? null, Number(!cover), Number(!cover), Date.now(),
-        item.id, item.path, item.size, item.mtime).changes > 0;
+      WHERE id = ? AND path = ? AND size = ? AND mtime = ? AND thumbnail IS NULL
+      RETURNING id, path, size, mtime, duration, updated_at, thumbnail IS NOT NULL AS cover`)
+      .get(cover?.thumbnail ?? null, cover?.duration ?? null, Number(!cover), Number(!cover), Date.now(),
+        item.id, item.path, item.size, item.mtime);
   }
 
   async enqueue(inputs) {
@@ -199,6 +209,20 @@ class Library {
     const counts = Object.fromEntries(states.map(({ state, n }) => [state, n]));
     counts.total = states.reduce((sum, row) => sum + row.n, 0);
     return counts;
+  }
+
+  pendingRange(offset, limit) {
+    const counts = this.counts();
+    const active = (counts.extracting || 0) + (counts.analyzing || 0);
+    const total = active + (counts.queued || 0);
+    const start = Math.min(offset, Math.max(0, total - limit));
+    const running = start < active ? this.db.prepare(`SELECT ${COLUMNS} FROM items
+      WHERE state IN ('extracting', 'analyzing') ORDER BY queued_at, id LIMIT ? OFFSET ?`).all(limit, start) : [];
+    const queued = this.db.prepare(`SELECT ${COLUMNS} FROM items
+      WHERE state = 'queued' ORDER BY queued_at, id LIMIT ? OFFSET ?`)
+      .all(limit - running.length, Math.max(0, start - active));
+    const items = [...running, ...queued].map(decode);
+    return { items, total, active, offset: start };
   }
 
   tagDirectory() {
@@ -374,6 +398,51 @@ class Library {
   remove(id) {
     return this.db.prepare("DELETE FROM items WHERE id = ? AND state NOT IN ('extracting', 'analyzing')")
       .run(id).changes > 0;
+  }
+
+  removeMany(ids) {
+    this.db.exec(`CREATE TEMP TABLE IF NOT EXISTS removed_items AS SELECT * FROM items WHERE 0;
+      CREATE TEMP TABLE IF NOT EXISTS removed_sources AS SELECT * FROM item_sources WHERE 0;`);
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      this.discardRemoval();
+      const { changes } = this.db.prepare(`INSERT INTO removed_items SELECT * FROM items
+        WHERE id IN (SELECT value FROM json_each(?)) AND state NOT IN ('extracting', 'analyzing')`).run(JSON.stringify(ids));
+      if (!changes) {
+        this.db.exec("ROLLBACK");
+        return 0;
+      }
+      this.db.exec(`INSERT INTO removed_sources SELECT * FROM item_sources WHERE item_id IN (SELECT id FROM removed_items);
+        DELETE FROM items WHERE id IN (SELECT id FROM removed_items);
+        COMMIT;`);
+      return changes;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  undoRemoval() {
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const { changes } = this.db.prepare(`INSERT INTO items SELECT * FROM removed_items AS old
+        WHERE NOT EXISTS (SELECT 1 FROM items WHERE id = old.id OR path_key = old.path_key)
+          AND NOT EXISTS (SELECT 1 FROM item_sources WHERE path_key = old.path_key)`).run();
+      this.db.exec(`INSERT INTO item_sources SELECT * FROM removed_sources AS old
+        WHERE item_id IN (SELECT id FROM items)
+          AND NOT EXISTS (SELECT 1 FROM items WHERE path_key = old.path_key)
+          AND NOT EXISTS (SELECT 1 FROM item_sources WHERE path_key = old.path_key);`);
+      this.discardRemoval();
+      this.db.exec("COMMIT");
+      return changes;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  discardRemoval() {
+    this.db.exec("DELETE FROM removed_items; DELETE FROM removed_sources;");
   }
 
   setting(key, fallback) {

@@ -3,9 +3,11 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const { setTimeout: pause } = require("node:timers/promises");
 const { app, BrowserWindow, net, shell } = require("electron");
 const { Library } = require("../../src/library");
+const { mediaTools } = require("../../src/media");
 const tagging = require("../../ui/tagging-preferences");
 
 const [directory, mode] = process.argv.slice(2);
@@ -15,20 +17,51 @@ app.setPath("appData", directory);
 process.env.VIDEO_TAGGER_PROFILE = profile;
 app.disableHardwareAcceleration();
 const openedPaths = [];
+const inventory = Promise.withResolvers();
+let inventoryReads = 0;
+let runtimeCalls = 0;
 net.fetch = async () => { throw new Error("Fixture has no local Ollama"); };
 shell.openPath = async directory => { openedPaths.push(directory); return ""; };
 
-if (mode === "edit" || mode === "palette") {
+if (mode === "edit" || mode === "palette" || mode === "paused-model") {
   fs.mkdirSync(profile, { recursive: true });
+  const name = "树林.webm";
+  const video = path.join(directory, name);
+  execFileSync(mediaTools(false).ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=12",
+    "-t", "1", "-c:v", "libvpx", video], { windowsHide: true });
+  const { size, mtimeMs } = fs.statSync(video);
   const seed = new Library(database);
   seed.saveSetting("shiftDrop", false);
   seed.saveSetting("visionSource", "cloud");
   seed.saveSetting("ollamaRuntimeSource", "gh-proxy");
   if (mode === "palette") seed.saveSetting("tagPalette", "classic");
+  if (mode === "paused-model") {
+    seed.saveSetting("visionSource", "local");
+    seed.saveSetting("localVisionModel", "qwen3-vl:2b-instruct");
+    seed.saveSetting("localOllamaManaged", true);
+    seed.saveSetting("taggingPaused", true);
+  }
   seed.db.prepare(`INSERT INTO items (path, path_key, name, size, mtime, state, analysis, queued_at, updated_at)
-    VALUES (?, ?, ?, 1, 0, 'done', ?, 0, 0)`).run("树林.mp4", "树林.mp4", "树林.mp4",
+    VALUES (?, ?, ?, ?, ?, 'done', ?, 0, 0)`).run(video, video.toLowerCase(), name, size, mtimeMs,
     JSON.stringify({ summary: "树林里的徒步者", tags: ["森林", "handheld camera tracking through trees"] }));
   seed.close();
+}
+
+if (mode === "paused-model") {
+  require("../../src/ollama-windows").createOllamaRuntime = () => ({
+    inspect: async () => null,
+    prepare: async ({ managed, reuseInstalled, download }) => {
+      runtimeCalls++;
+      assert.deepEqual({ managed, reuseInstalled, download }, { managed: true, reuseInstalled: true, download: undefined });
+      return { address: "http://127.0.0.1:25432", version: "fixture" };
+    },
+    stop: async () => {},
+  });
+  require("../../src/model").listLocalModels = async address => {
+    assert.equal(address, "http://127.0.0.1:25432");
+    inventoryReads++;
+    return inventory.promise;
+  };
 }
 
 require("../../src/main");
@@ -53,6 +86,26 @@ async function verify() {
   win.setSize(720, 480);
   win.focus();
   win.webContents.focus();
+
+  if (mode === "paused-model") {
+    assert.equal(runtimeCalls, 0, "Starting a paused queue should not start Ollama");
+    const settings = () => js("tagger.settings().then(config => [config.taggingPaused, config.modelStatus.state, config.vision.model])");
+    assert.deepEqual(await settings(), [true, "paused", "qwen3-vl:2b-instruct"]);
+    await js("document.querySelector('#app-menu-trigger').click(); document.querySelector('#settings-trigger').click()");
+    await until(() => inventoryReads === 1, "Settings did not check the managed model store");
+    const action = () => js(`(() => {
+      const button = document.getElementById('use-local-model');
+      return [button.textContent.trim(), button.disabled];
+    })()`);
+    assert.deepEqual(await action(), ["正在检查本机 Ollama…", true]);
+    inventory.resolve(["qwen3-vl:2b-instruct", "qwen3-vl:4b-instruct"]);
+    await until(async () => (await action())[0] === "使用中", "The previously enabled model was not recognized");
+    assert.deepEqual(await action(), ["使用中", true]);
+    assert.equal(await js("Array.from(document.getElementById('local-model-select').options).filter(option => option.text.includes('已下载')).length"), 2);
+    assert.deepEqual(await settings(), [true, "paused", "qwen3-vl:2b-instruct"]);
+    assert.equal(runtimeCalls, 1);
+    return;
+  }
 
   if (mode === "palette") {
     return require("./tag-palette.cjs")({ js, until });

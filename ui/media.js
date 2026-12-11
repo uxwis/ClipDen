@@ -2,6 +2,22 @@
 
 const compatibleOnly = new Set();
 
+function showCover(surface, item) {
+  if (!item.cover || surface.querySelector("img")) return;
+  const image = document.createElement("img");
+  const placeholder = surface.querySelector("svg");
+  image.alt = "";
+  image.draggable = false;
+  image.loading = "lazy";
+  image.addEventListener("error", () => {
+    image.remove();
+    placeholder?.removeAttribute("hidden");
+  }, { once: true });
+  placeholder?.setAttribute("hidden", "");
+  image.src = "tagger://thumb/" + item.id + "?v=" + item.updated_at;
+  surface.prepend(image);
+}
+
 function playHoverPreview(surface, item) {
   const video = document.createElement("video");
   video.className = "hover-video";
